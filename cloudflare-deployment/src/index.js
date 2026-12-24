@@ -1,0 +1,207 @@
+const MAX_IMAGE_BYTES = 12 * 1024 * 1024;
+const IMAGE_TYPE = /^image\/(jpeg|png|webp|gif|avif)$/i;
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+
+    try {
+      if (url.pathname === '/api/activities') {
+        if (request.method === 'GET') return listActivities(env);
+        if (request.method === 'POST') {
+          requireAdmin(request, env);
+          return createActivity(request, env);
+        }
+      }
+
+      if (url.pathname.startsWith('/api/activities/')) {
+        const id = decodeURIComponent(url.pathname.slice('/api/activities/'.length));
+        if (!id || id.includes('/')) return json({ error: '活动不存在' }, 404);
+        if (request.method === 'PUT') {
+          requireAdmin(request, env);
+          return updateActivity(request, env, id);
+        }
+        if (request.method === 'DELETE') {
+          requireAdmin(request, env);
+          return deleteActivity(env, id);
+        }
+      }
+
+      if (url.pathname.startsWith('/uploads/')) {
+        return serveUpload(env, url.pathname.slice('/uploads/'.length));
+      }
+
+      return env.ASSETS.fetch(request);
+    } catch (error) {
+      if (error instanceof Response) return error;
+      console.error(error);
+      return json({ error: error.message || '服务器暂时无法处理请求' }, 500);
+    }
+  },
+};
+
+function json(value, status = 200) {
+  return Response.json(value, {
+    status,
+    headers: { 'Cache-Control': 'no-store' },
+  });
+}
+
+function requireAdmin(request, env) {
+  if (!env.ADMIN_TOKEN) throw json({ error: '管理员密码尚未配置' }, 503);
+  if (request.headers.get('Authorization') !== `Bearer ${env.ADMIN_TOKEN}`) {
+    throw json({ error: '管理员密码不正确' }, 401);
+  }
+}
+
+async function listActivities(env) {
+  const { results = [] } = await env.DB.prepare(
+    'SELECT payload FROM activities ORDER BY sort_order ASC, id ASC',
+  ).all();
+  return json(results.map((row) => JSON.parse(row.payload)));
+}
+
+async function getActivity(env, id) {
+  const row = await env.DB.prepare('SELECT payload FROM activities WHERE id = ?')
+    .bind(id)
+    .first();
+  return row ? JSON.parse(row.payload) : null;
+}
+
+async function createActivity(request, env) {
+  const form = await request.formData();
+  const uploadedKeys = [];
+  try {
+    const item = await collectStoryItem(form, env, null, uploadedKeys);
+    await env.DB.prepare('UPDATE activities SET sort_order = sort_order + 1').run();
+    await env.DB.prepare(
+      'INSERT INTO activities (id, sort_order, payload) VALUES (?, 0, ?)',
+    ).bind(item.id, JSON.stringify(item)).run();
+    return json(item, 201);
+  } catch (error) {
+    await Promise.all(uploadedKeys.map((key) => env.STORY_IMAGES.delete(key)));
+    throw error;
+  }
+}
+
+async function updateActivity(request, env, id) {
+  const previous = await getActivity(env, id);
+  if (!previous) return json({ error: '活动不存在' }, 404);
+
+  const form = await request.formData();
+  const uploadedKeys = [];
+  try {
+    const item = await collectStoryItem(form, env, previous, uploadedKeys);
+    await env.DB.prepare('UPDATE activities SET payload = ? WHERE id = ?')
+      .bind(JSON.stringify(item), id)
+      .run();
+    await removeUnusedUploads(env, previous, item);
+    return json(item);
+  } catch (error) {
+    await Promise.all(uploadedKeys.map((key) => env.STORY_IMAGES.delete(key)));
+    throw error;
+  }
+}
+
+async function deleteActivity(env, id) {
+  const previous = await getActivity(env, id);
+  if (!previous) return json({ error: '活动不存在' }, 404);
+  await env.DB.prepare('DELETE FROM activities WHERE id = ?').bind(id).run();
+  await removeUnusedUploads(env, previous, {});
+  return json({ ok: true });
+}
+
+async function collectStoryItem(form, env, previous, uploadedKeys) {
+  const title = String(form.get('title') || '').trim();
+  const date = String(form.get('date') || '').trim();
+  const description = String(form.get('description') || '').trim();
+  if (!title || !date || !description) {
+    throw new Error('请填写卡片标题、日期和说明。');
+  }
+
+  let manifest;
+  try {
+    manifest = JSON.parse(String(form.get('pageManifest') || '[]'));
+  } catch {
+    throw new Error('图文页数据无法读取，请重新编辑后保存。');
+  }
+  if (!Array.isArray(manifest) || manifest.length < 1 || manifest.length > 12) {
+    throw new Error('每张卡片需要 1 到 12 页图文内容。');
+  }
+
+  const pages = [];
+  for (let index = 0; index < manifest.length; index += 1) {
+    const page = manifest[index] || {};
+    const file = form.get(`pageImage${index}`);
+    let image = String(page.image || '');
+
+    if (file && typeof file.arrayBuffer === 'function' && file.size > 0) {
+      if (file.size > MAX_IMAGE_BYTES) throw new Error(`第 ${index + 1} 页照片超过 12 MB。`);
+      if (!IMAGE_TYPE.test(file.type || '')) {
+        throw new Error(`第 ${index + 1} 页照片格式不受支持。请使用 JPG、PNG、WebP、GIF 或 AVIF。`);
+      }
+      const extension = ({
+        'image/jpeg': 'jpg',
+        'image/png': 'png',
+        'image/webp': 'webp',
+        'image/gif': 'gif',
+        'image/avif': 'avif',
+      })[file.type.toLowerCase()];
+      const key = `${crypto.randomUUID()}.${extension}`;
+      await env.STORY_IMAGES.put(key, await file.arrayBuffer(), {
+        httpMetadata: { contentType: file.type },
+      });
+      uploadedKeys.push(key);
+      image = `/uploads/${key}`;
+    }
+
+    if (!image) throw new Error(`第 ${index + 1} 页还没有选择照片。`);
+    if (!image.startsWith('/scenes/') && !image.startsWith('/uploads/')) {
+      throw new Error(`第 ${index + 1} 页照片地址无效。`);
+    }
+    const text = String(page.text || '').trim();
+    if (!text) throw new Error(`请为第 ${index + 1} 页填写文字。`);
+    pages.push({ image, text });
+  }
+
+  return {
+    id: previous?.id || crypto.randomUUID(),
+    title,
+    date,
+    description,
+    cover: pages[0].image,
+    photos: pages.map((page) => page.image),
+    pages,
+    sample: false,
+  };
+}
+
+async function removeUnusedUploads(env, previous, next) {
+  const retained = new Set([next.cover, ...(next.photos || [])].filter(Boolean));
+  const candidates = [
+    previous.cover,
+    ...(previous.photos || []),
+    ...(previous.pages || []).map((page) => page.image),
+  ];
+  const obsolete = new Set(candidates
+    .filter((image) => typeof image === 'string' && image.startsWith('/uploads/') && !retained.has(image))
+    .map((image) => image.slice('/uploads/'.length)));
+  await Promise.all([...obsolete].map((key) => env.STORY_IMAGES.delete(key)));
+}
+
+async function serveUpload(env, encodedKey) {
+  let key;
+  try {
+    key = decodeURIComponent(encodedKey);
+  } catch {
+    return new Response('Bad request', { status: 400 });
+  }
+  if (!/^[a-zA-Z0-9._-]+$/.test(key)) return new Response('Not found', { status: 404 });
+  const object = await env.STORY_IMAGES.get(key);
+  if (!object) return new Response('Not found', { status: 404 });
+  const headers = new Headers();
+  object.writeHttpMetadata(headers);
+  headers.set('ETag', object.httpEtag);
+  headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+  return new Response(object.body, { headers });
+}

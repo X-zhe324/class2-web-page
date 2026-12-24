@@ -1,0 +1,338 @@
+[
+  {
+    "id": "sample-1",
+    "title": "迎新见面会",
+    "date": "2026-09-05",
+    "description": "新学期的第一场相聚，从自我介绍和一张合照开始。",
+    "cover": "/scenes/welcome.svg",
+    "photos": [
+      "/scenes/welcome.svg",
+      "/scenes/campus.svg"
+    ],
+    "sample": true
+  },
+  {
+    "id": "sample-2",
+    "title": "校园秋日漫步",
+    "date": "2026-10-18",
+    "description": "沿着校园熟悉的小路散步，把秋天和笑声一起收藏。",
+    "cover": "/scenes/autumn.svg",
+    "photos": [
+      "/scenes/autumn.svg",
+      "/scenes/friends.svg"
+    ],
+    "sample": true
+  },
+  {
+    "id": "sample-3",
+    "title": "班级篮球友谊赛",
+    "date": "2026-11-02",
+    "description": "球场上的配合与呐喊，是属于我们的热烈下午。",
+    "cover": "/scenes/basketball.svg",
+    "photos": [
+      "/scenes/basketball.svg",
+      "/scenes/lights.svg"
+    ],
+    "sample": true
+  },
+  {
+    "id": "sample-4",
+    "title": "冬日围炉分享",
+    "date": "2026-12-12",
+    "description": "热茶、点心和这一年的故事，慢慢聊到天色变暗。",
+    "cover": "/scenes/winter.svg",
+    "photos": [
+      "/scenes/winter.svg",
+      "/scenes/garden.svg"
+    ],
+    "sample": true
+  },
+  {
+    "id": "sample-5",
+    "title": "期末加油自习日",
+    "date": "2026-12-18",
+    "description": "一起复习、互相打气，给忙碌的学期一个温暖收尾。",
+    "cover": "/scenes/study.svg",
+    "photos": [
+      "/scenes/study.svg",
+      "/scenes/books.svg"
+    ],
+    "sample": true
+  },
+  {
+    "id": "sample-6",
+    "title": "图书馆小组讨论",
+    "date": "2026-10-08",
+    "description": "围着一张桌子整理思路，也分享彼此的好点子。",
+    "cover": "/scenes/books.svg",
+    "photos": [
+      "/scenes/books.svg",
+      "/scenes/undefined.svg"
+    ],
+    "sample": true
+  },
+  {
+    "id": "sample-7",
+    "title": "操场落日合照",
+    "date": "2026-10-25",
+    "description": "晚霞刚好落在操场边，我们停下来拍了一张合照。",
+    "cover": "/scenes/campus.svg",
+    "photos": [
+      "/scenes/campus.svg",
+      "/scenes/undefined.svg"
+    ],
+    "sample": true
+  },
+  {
+    "id": "sample-8",
+    "title": "社团体验下午",
+    "date": "2026-09-20",
+    "description": "尝试新活动，认识新朋友，给校园生活添一点新鲜感。",
+    "cover": "/scenes/friends.svg",
+    "photos": [
+      "/scenes/friends.svg",
+      "/scenes/undefined.svg"
+    ],
+    "sample": true
+  },
+  {
+    "id": "sample-9",
+    "title": "桂花树下聊天",
+    "date": "2026-10-12",
+    "description": "路过熟悉的桂花树，聊起最近的小目标和新计划。",
+    "cover": "/scenes/garden.svg",
+    "photos": [
+      "/scenes/garden.svg",
+      "/scenes/undefined.svg"
+    ],
+    "sample": true
+  },
+  {
+    "id": "sample-10",
+    "title": "宿舍电影之夜",
+    "date": "2026-11-08",
+    "description": "选一部大家都喜欢的电影，带上零食一起放松。",
+    "cover": "/scenes/lights.svg",
+    "photos": [
+      "/scenes/lights.svg",
+      "/scenes/undefined.svg"
+    ],
+    "sample": true
+  },
+  {
+    "id": "sample-11",
+    "title": "班级生日祝福",
+    "date": "2026-11-16",
+    "description": "为最近过生日的同学准备祝福和一份小小惊喜。",
+    "cover": "/scenes/friends.svg",
+    "photos": [
+      "/scenes/friends.svg",
+      "/scenes/undefined.svg"
+    ],
+    "sample": true
+  },
+  {
+    "id": "sample-12",
+    "title": "实验室初体验",
+    "date": "2026-09-28",
+    "description": "第一次一起完成课程实验，记录下认真又忙碌的模样。",
+    "cover": "/scenes/study.svg",
+    "photos": [
+      "/scenes/study.svg",
+      "/scenes/undefined.svg"
+    ],
+    "sample": true
+  },
+  {
+    "id": "sample-13",
+    "title": "周末公园野餐",
+    "date": "2026-11-23",
+    "description": "带上简单的点心，到公园里晒太阳、聊聊天。",
+    "cover": "/scenes/garden.svg",
+    "photos": [
+      "/scenes/garden.svg",
+      "/scenes/undefined.svg"
+    ],
+    "sample": true
+  },
+  {
+    "id": "sample-14",
+    "title": "迎新晚会后台",
+    "date": "2026-09-14",
+    "description": "演出开始前互相帮忙，后台也有很多值得记住的时刻。",
+    "cover": "/scenes/lights.svg",
+    "photos": [
+      "/scenes/lights.svg",
+      "/scenes/undefined.svg"
+    ],
+    "sample": true
+  },
+  {
+    "id": "sample-15",
+    "title": "冬至饺子时光",
+    "date": "2026-12-21",
+    "description": "一起包饺子、吃热乎的晚餐，给冬天添一点暖意。",
+    "cover": "/scenes/winter.svg",
+    "photos": [
+      "/scenes/winter.svg",
+      "/scenes/undefined.svg"
+    ],
+    "sample": true
+  },
+  {
+    "id": "sample-16",
+    "title": "晨光校园散步",
+    "date": "2026-10-03",
+    "description": "趁早课前走一段安静的校园小路，开启清爽的一天。",
+    "cover": "/scenes/campus.svg",
+    "photos": [
+      "/scenes/campus.svg",
+      "/scenes/undefined.svg"
+    ],
+    "sample": true
+  },
+  {
+    "id": "sample-17",
+    "title": "编程小组冲刺",
+    "date": "2026-12-05",
+    "description": "分工协作完成课程项目，也把过程中的经验记下来。",
+    "cover": "/scenes/books.svg",
+    "photos": [
+      "/scenes/books.svg",
+      "/scenes/undefined.svg"
+    ],
+    "sample": true
+  },
+  {
+    "id": "sample-18",
+    "title": "学期结束合影",
+    "date": "2026-12-26",
+    "description": "把这个学期的片段收进相册，期待下一次再相聚。",
+    "cover": "/scenes/welcome.svg",
+    "photos": [
+      "/scenes/welcome.svg",
+      "/scenes/undefined.svg"
+    ],
+    "sample": true
+  },
+  {
+    "id": "sample-19",
+    "title": "春日草坪聊天",
+    "date": "2027-03-20",
+    "description": "春天回到校园，大家在草坪边分享假期见闻。",
+    "cover": "/scenes/garden.svg",
+    "photos": [
+      "/scenes/garden.svg",
+      "/scenes/undefined.svg"
+    ],
+    "sample": true
+  },
+  {
+    "id": "sample-20",
+    "title": "课程展示日",
+    "date": "2026-11-29",
+    "description": "认真准备的成果终于登场，同学们在台下互相支持。",
+    "cover": "/scenes/study.svg",
+    "photos": [
+      "/scenes/study.svg",
+      "/scenes/friends.svg"
+    ],
+    "sample": true
+  },
+  {
+    "id": "sample-21",
+    "title": "校园集市逛展",
+    "date": "2026-10-30",
+    "description": "一起逛校园摊位，看看同学们准备的创意和小作品。",
+    "cover": "/scenes/friends.svg",
+    "photos": [
+      "/scenes/friends.svg",
+      "/scenes/friends.svg"
+    ],
+    "sample": true
+  },
+  {
+    "id": "sample-22",
+    "title": "清晨早餐约会",
+    "date": "2026-09-11",
+    "description": "早课前一起吃早餐，用轻松的聊天开启新的一天。",
+    "cover": "/scenes/welcome.svg",
+    "photos": [
+      "/scenes/welcome.svg",
+      "/scenes/friends.svg"
+    ],
+    "sample": true
+  },
+  {
+    "id": "sample-23",
+    "title": "期中复习互助",
+    "date": "2026-11-12",
+    "description": "整理知识点、互相讲题，把复习过程变成团队合作。",
+    "cover": "/scenes/books.svg",
+    "photos": [
+      "/scenes/books.svg",
+      "/scenes/friends.svg"
+    ],
+    "sample": true
+  },
+  {
+    "id": "sample-24",
+    "title": "桂香小路合影",
+    "date": "2026-10-15",
+    "description": "在校园树影和暖阳之间，留下这一季的班级合照。",
+    "cover": "/scenes/autumn.svg",
+    "photos": [
+      "/scenes/autumn.svg",
+      "/scenes/friends.svg"
+    ],
+    "sample": true
+  },
+  {
+    "id": "sample-25",
+    "title": "小组项目庆功",
+    "date": "2026-12-09",
+    "description": "项目顺利完成后一起吃顿饭，聊聊过程里的收获。",
+    "cover": "/scenes/lights.svg",
+    "photos": [
+      "/scenes/lights.svg",
+      "/scenes/friends.svg"
+    ],
+    "sample": true
+  },
+  {
+    "id": "sample-26",
+    "title": "雪后校园散步",
+    "date": "2027-01-08",
+    "description": "冬日校园难得铺上薄雪，大家一起出门走走。",
+    "cover": "/scenes/winter.svg",
+    "photos": [
+      "/scenes/winter.svg",
+      "/scenes/friends.svg"
+    ],
+    "sample": true
+  },
+  {
+    "id": "sample-27",
+    "title": "新学期返校日",
+    "date": "2027-02-26",
+    "description": "回到熟悉的教室，分享假期见闻和新学期计划。",
+    "cover": "/scenes/campus.svg",
+    "photos": [
+      "/scenes/campus.svg",
+      "/scenes/friends.svg"
+    ],
+    "sample": true
+  },
+  {
+    "id": "sample-28",
+    "title": "春游出发合照",
+    "date": "2027-03-28",
+    "description": "春游出发前在集合点拍照，记录期待满满的早晨。",
+    "cover": "/scenes/garden.svg",
+    "photos": [
+      "/scenes/garden.svg",
+      "/scenes/friends.svg"
+    ],
+    "sample": true
+  }
+]
