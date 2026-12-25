@@ -78,7 +78,13 @@
         const desiredX = Math.max(0, Math.min(width - featuredItem.width - 24, width * .9));
         laneShift = (width + spacing - desiredX - featuredItem.offset + loopLength) % loopLength;
       }
-      for (const item of laneItems) item.laneShift = laneShift;
+      for (let index = 0; index < laneItems.length; index += 1) {
+        const item = laneItems[index];
+        item.laneShift = laneShift;
+        item.staticX = laneItems.length > 1
+          ? (width - item.width) * index / (laneItems.length - 1)
+          : Math.max(0, (width - item.width) / 2);
+      }
     }
 
     startTime = performance.now();
@@ -104,12 +110,12 @@
       const travelDistance = staticOnly ? 0 : elapsed * pixelsPerSecond / 1000;
       const distance = ((travelDistance + item.offset + item.laneShift) % item.loopLength + item.loopLength)
         % item.loopLength;
-      const x = lastWidth + item.spacing - distance;
+      const x = staticOnly ? item.staticX : lastWidth + item.spacing - distance;
       const y = parseFloat(item.element.style.top) || 0;
       const yOnPage = fieldRect.top + y;
       const xOnPage = fieldRect.left + x;
       const overlapsHeroVertically = guard && yOnPage < guard.bottom && yOnPage + item.height > guard.top;
-      const opacity = staticOnly ? .22 : .58;
+      const opacity = staticOnly ? .48 : .58;
       item.element.style.transform = `translate3d(${x}px,0,0)`;
       item.element.style.opacity = String(opacity);
 
