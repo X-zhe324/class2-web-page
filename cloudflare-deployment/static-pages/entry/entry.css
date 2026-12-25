@@ -61,7 +61,7 @@ body {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 4vh 24px 5vh;
+  padding: clamp(12px, 2.8vh, 30px) 24px clamp(16px, 3.5vh, 38px);
 }
 
 .name-marquee {
@@ -100,7 +100,7 @@ body {
 
 .emblem-wrap {
   position: relative;
-  width: min(58vw, 560px);
+  width: min(58vw, 560px, 50vh);
   aspect-ratio: 1;
   border-radius: 50%;
   display: grid;
@@ -121,7 +121,7 @@ body {
 }
 
 .kicker {
-  margin: 4.6vh 0 1.2vh;
+  margin: clamp(12px, 2.8vh, 30px) 0 clamp(4px, .8vh, 10px);
   font-size: clamp(11px, 1.2vw, 15px);
   letter-spacing: .28em;
   color: var(--brown);
@@ -130,7 +130,7 @@ body {
 h1 {
   margin: 0;
   font-family: var(--serif);
-  font-size: clamp(28px, 4.1vw, 58px);
+  font-size: clamp(28px, min(4.1vw, 5.3vh), 58px);
   font-weight: 500;
   line-height: 1.45;
   letter-spacing: .13em;
@@ -144,9 +144,9 @@ h1 em { font-style: normal; color: #0450a6; }
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: 3.4vh;
+  margin-top: clamp(14px, 2.4vh, 30px);
   width: clamp(148px, 16vw, 216px);
-  height: clamp(48px, 5.4vw, 66px);
+  height: clamp(46px, 5.4vh, 66px);
   border: 1px solid rgba(255, 255, 255, .8);
   border-radius: 7px;
   background: linear-gradient(135deg, #2a70d0, #0e479f);
@@ -169,7 +169,7 @@ h1 em { font-style: normal; color: #0450a6; }
 .start-button:active { transform: translateY(0) scale(.98); }
 
 .hint {
-  margin: 1.7vh 0 0;
+  margin: clamp(8px, 1.4vh, 16px) 0 0;
   color: #5d7eac;
   font-size: 11px;
   letter-spacing: .16em;
@@ -200,13 +200,13 @@ h1 em { font-style: normal; color: #0450a6; }
 }
 
 @media (max-width: 700px) {
-  .hero { padding-top: 2vh; }
-  .emblem-wrap { width: min(78vw, 480px); }
+  .hero { padding: 10px 16px 16px; }
+  .emblem-wrap { width: min(78vw, 480px, 42vh); }
   .marquee-name { font-size: 22px; letter-spacing: .08em; }
   .marquee-name--gold { font-size: 44px; }
-  .kicker { margin-top: 4.4vh; }
+  .kicker { margin-top: clamp(12px, 2.4vh, 22px); }
   h1 { font-size: clamp(25px, 7.5vw, 42px); }
   .hint { font-size: 10px; }
-  .start-button { margin-top: 3vh; }
+  .start-button { margin-top: clamp(12px, 2.4vh, 20px); }
 }
 
