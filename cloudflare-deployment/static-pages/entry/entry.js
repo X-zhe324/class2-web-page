@@ -132,7 +132,7 @@
 
   async function init() {
     try {
-      const response = await fetch("names.json", { cache: "no-cache" });
+      const response = await fetch("/entry/names.json", { cache: "no-cache" });
       if (!response.ok) throw new Error(`names.json returned ${response.status}`);
       const list = await response.json();
       if (!Array.isArray(list)) throw new Error("姓名数据格式不正确");
