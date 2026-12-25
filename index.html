@@ -1,8 +1,26 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#eee4d1"><title>二班 · 相聚的时光</title><link rel="stylesheet" href="style.css"></head><body>
-<header class="top"><a class="brand" href="/">二班 <span>·</span> 相聚的时光</a><div class="actions"><button class="text-btn" id="menuButton" aria-label="打开菜单">Menu</button><button class="add-btn" id="addButton">＋ 新增活动</button><a class="back-entry-btn" href="/entry/" aria-label="返回启程页">返回启程</a></div></header>
-<main><div class="stage" id="stage" aria-label="可拖动旋转的班级活动照片球"><div class="world" id="world"></div></div><h1 class="hero">让每一次相聚<br>更有力量</h1><div class="front-stage" id="frontStage"><div class="world" id="frontWorld"></div></div><div class="vignette"></div><div class="hover-title" id="hoverTitle"></div></main>
-<footer class="bottom"><div class="intro">26级计科二班集体回忆<br><span>制作人：薛哲</span></div><div class="drag-hint"><span class="drag-icon">↔</span><span>拖动旋转<br><small>DRAG TO ROTATE</small></span></div></footer>
-<section class="modal" id="detailModal" aria-hidden="true"><div class="detail-card"><button class="close" data-close aria-label="关闭">×</button><div class="detail-image-wrap"><img id="detailImage" alt="活动照片"><button class="gallery-arrow prev" id="prevPhoto" aria-label="上一张">‹</button><button class="gallery-arrow next" id="nextPhoto" aria-label="下一张">›</button><span class="photo-count" id="photoCount"></span></div><div class="detail-copy"><p class="eyebrow" id="detailDate"></p><h2 id="detailTitle"></h2><p id="detailDescription"></p><button class="edit-btn" id="editActivityButton">编辑图文卡</button><button class="delete-btn" id="deleteButton">删除活动</button></div></div></section>
-<section class="modal" id="formModal" aria-hidden="true"><form class="form-card" id="activityForm"><button class="close" type="button" data-close aria-label="关闭">×</button><p class="eyebrow" id="formEyebrow">班级记忆 · 新卡片</p><h2 id="formHeading">创建故事卡</h2><label>卡片标题<input name="title" required maxlength="70" placeholder="例如：春日郊游"></label><label>活动日期<input name="date" type="date" required></label><label>卡片说明<textarea name="description" required rows="2" placeholder="写下这一天的故事"></textarea></label><div class="pages-heading"><div><strong>图文页</strong><span>每页单独设置照片和文字</span></div><button class="add-page-btn" id="addStoryPage" type="button">＋ 添加一页</button></div><div id="storyPages" class="story-pages"></div><p class="editor-tip">最多 12 页，每张照片不超过 12 MB</p><button class="submit-btn" type="submit">保存卡片</button><p class="form-status" id="formStatus" aria-live="polite"></p></form></section>
-<div class="toast" id="toast" role="status"></div><script src="script.js"></script></body></html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>启程 · 班级回忆</title>
+  <link rel="stylesheet" href="/entry/entry.css">
+</head>
+<body>
+  <main class="entry-page" id="entryPage">
+    <div class="glow glow-top" aria-hidden="true"></div>
+    <div class="glow glow-bottom" aria-hidden="true"></div>
+    <div class="name-marquee" id="nameMarquee" aria-hidden="true"></div>
+    <section class="hero" aria-label="班级回忆启程页">
+      <div class="emblem-wrap">
+        <img class="emblem" src="/entry/school-emblem.png" alt="学校徽标与人物插画">
+      </div>
+      <p class="kicker">二班 · 相聚的时光</p>
+      <h1>让每一次相聚<br><em>更有力量</em></h1>
+      <a class="start-button" href="/sphere/" aria-label="启程">启程</a>
+      <p class="hint">从一张照片，走进我们的故事</p>
+    </section>
+  </main>
+  <script src="/entry/entry.js"></script>
+</body>
+</html>

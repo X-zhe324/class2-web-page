@@ -48,7 +48,7 @@ const env = {
     async delete() {},
   },
   ASSETS: {
-    async fetch() { return new Response('asset-ok'); },
+    async fetch(request) { return new Response(`asset-ok:${new URL(request.url).pathname}`); },
   },
 };
 
@@ -77,6 +77,12 @@ const listResponse = await worker.fetch(new Request('https://test.local/api/acti
 assert.equal((await listResponse.json()).length, 1);
 
 const assetResponse = await worker.fetch(new Request('https://test.local/entry/'), env);
-assert.equal(await assetResponse.text(), 'asset-ok');
+assert.equal(await assetResponse.text(), 'asset-ok:/entry/');
+
+const rootResponse = await worker.fetch(new Request('https://test.local/'), env);
+assert.equal(await rootResponse.text(), 'asset-ok:/');
+
+const sphereResponse = await worker.fetch(new Request('https://test.local/sphere/'), env);
+assert.equal(await sphereResponse.text(), 'asset-ok:/sphere/');
 
 console.log('Worker API smoke tests passed.');
