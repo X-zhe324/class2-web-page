@@ -49,6 +49,7 @@
   let names = [];
   let nodes = [];
   let frame = 0;
+  let layoutFrame = 0;
   let lastWidth = 0;
   let lastHeight = 0;
   let startTime = 0;
@@ -78,6 +79,20 @@
       }
     }
     throw new Error("管理员密码不正确");
+  }
+
+  async function readJsonResponse(response, action) {
+    const body = await response.text();
+    if (!body.trim()) {
+      throw new Error(`${action}失败（HTTP ${response.status}）。服务器没有返回内容，请刷新页面后重试。`);
+    }
+    try {
+      return JSON.parse(body);
+    } catch {
+      throw new Error(response.ok
+        ? `${action}失败。服务器返回的数据无法解析，请稍后重试。`
+        : `${action}失败（HTTP ${response.status}）。请稍后重试。`);
+    }
   }
 
   function buildMarquee() {
@@ -207,7 +222,7 @@
     renderPersonPage();
     try {
       const response = await fetch(`/api/classmates/${encodeURIComponent(name)}`, { cache: "no-store" });
-      const result = await response.json();
+      const result = await readJsonResponse(response, "读取故事卡");
       if (!response.ok) throw new Error(result.error || "故事卡读取失败");
       if (activeName !== name) return;
       activePages = Array.isArray(result.pages) ? result.pages : [];
@@ -439,7 +454,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(profile),
       });
-      const result = await response.json();
+      const result = await readJsonResponse(response, "保存个人介绍");
       if (!response.ok) throw new Error(result.error || "保存失败");
       activeProfile = result.profile && typeof result.profile === "object" ? result.profile : profile;
       renderProfile();
@@ -503,7 +518,7 @@
         method: "PUT",
         body: form,
       });
-      const result = await response.json();
+      const result = await readJsonResponse(response, "保存图文卡");
       if (!response.ok) throw new Error(result.error || "保存失败");
       activePages = Array.isArray(result.pages) ? result.pages : [];
       activePageIndex = 0;
@@ -539,26 +554,49 @@
   });
 
   buildProfileEditor();
-  async function init() {
-    try {
-      const response = await fetch("/entry/names.json", { cache: "no-cache" });
-      if (!response.ok) throw new Error(`names.json returned ${response.status}`);
-      const list = await response.json();
-      if (!Array.isArray(list)) throw new Error("姓名数据格式不正确");
-      names = list.map((name) => String(name).trim()).filter(Boolean);
-      buildMarquee();
-    } catch (error) {
-      console.warn("姓名弹幕未能加载", error);
-    }
+  function scheduleMarqueeBuild() {
+    cancelAnimationFrame(layoutFrame);
+    layoutFrame = requestAnimationFrame(() => {
+      const rect = field.getBoundingClientRect();
+      if (!names.length || !rect.width || !rect.height) return;
+      if (!nodes.length || Math.abs(rect.width - lastWidth) > 18 || Math.abs(rect.height - lastHeight) > 18) {
+        cancelAnimationFrame(frame);
+        buildMarquee();
+      }
+    });
   }
 
-  window.addEventListener("resize", () => {
-    const rect = field.getBoundingClientRect();
-    if (Math.abs(rect.width - lastWidth) > 18 || Math.abs(rect.height - lastHeight) > 18) {
-      cancelAnimationFrame(frame);
-      buildMarquee();
+  let namesRequest;
+  async function init() {
+    if (namesRequest) return namesRequest;
+    namesRequest = (async () => {
+    try {
+      const response = await fetch("/entry/names.json", { cache: "no-store" });
+      if (!response.ok) throw new Error(`names.json returned ${response.status}`);
+      const list = await readJsonResponse(response, "读取姓名弹幕");
+      if (!Array.isArray(list)) throw new Error("姓名数据格式不正确");
+      names = list.map((name) => String(name).trim()).filter(Boolean);
+      scheduleMarqueeBuild();
+    } catch (error) {
+      console.warn("姓名弹幕未能加载", error);
+      namesRequest = null;
     }
-  }, { passive: true });
+    })();
+    return namesRequest;
+  }
+
+  window.addEventListener("resize", scheduleMarqueeBuild, { passive: true });
+  window.addEventListener("pageshow", () => {
+    if (names.length) scheduleMarqueeBuild();
+    else init();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      if (names.length) scheduleMarqueeBuild();
+      else init();
+    }
+  });
+  if ("ResizeObserver" in window) new ResizeObserver(scheduleMarqueeBuild).observe(field);
 
   reducedMotion.addEventListener?.("change", () => {
     cancelAnimationFrame(frame);

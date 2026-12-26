@@ -33,6 +33,20 @@
     throw new Error('管理员密码不正确');
   }
 
+  async function readJsonResponse(response, action) {
+    const body = await response.text();
+    if (!body.trim()) {
+      throw new Error(`${action}失败（HTTP ${response.status}）。服务器没有返回内容，请刷新页面后重试。`);
+    }
+    try {
+      return JSON.parse(body);
+    } catch {
+      throw new Error(response.ok
+        ? `${action}失败。服务器返回的数据无法解析，请稍后重试。`
+        : `${action}失败（HTTP ${response.status}）。请稍后重试。`);
+    }
+  }
+
   function orbitView(dx, dy) {
     yaw = (yaw + dx) % (2 * Math.PI);
     const nextPitch = pitch - dy;
@@ -238,7 +252,7 @@
   $('#detailImage').addEventListener('click',()=>shufflePhoto(1));
   $('#deleteButton').addEventListener('click',async()=>{
     if(!selected||!window.confirm(`确定删除「${selected.title}」吗？`))return;
-    try{const response=await authorizedFetch(`/api/activities/${encodeURIComponent(selected.id)}`,{method:'DELETE'});const result=await response.json();if(!response.ok)throw new Error(result.error||'删除失败');detailModal.classList.remove('open');await loadActivities();toast('活动已删除');}
+    try{const response=await authorizedFetch(`/api/activities/${encodeURIComponent(selected.id)}`,{method:'DELETE'});const result=await readJsonResponse(response,'删除活动');if(!response.ok)throw new Error(result.error||'删除失败');detailModal.classList.remove('open');await loadActivities();toast('活动已删除');}
     catch(error){toast(error.message);}
   });
 
@@ -287,7 +301,7 @@
     if(blocks.some(block=>!block.dataset.image&&!block.querySelector('.page-file').files[0])){status.textContent='请为每一页选择一张照片。';return;}
     status.textContent='正在保存图文卡…';
     try{const data=new FormData(event.currentTarget);data.append('pageManifest',JSON.stringify(blocks.map(block=>({image:block.dataset.image,text:block.querySelector('.page-text').value}))));
-      const response=await authorizedFetch(editingActivityId?`/api/activities/${encodeURIComponent(editingActivityId)}`:'/api/activities',{method:editingActivityId?'PUT':'POST',body:data});const result=await response.json();if(!response.ok)throw new Error(result.error||'保存失败');
+      const response=await authorizedFetch(editingActivityId?`/api/activities/${encodeURIComponent(editingActivityId)}`:'/api/activities',{method:editingActivityId?'PUT':'POST',body:data});const result=await readJsonResponse(response,'保存活动图文卡');if(!response.ok)throw new Error(result.error||'保存失败');
       formModal.classList.remove('open');formModal.setAttribute('aria-hidden','true');editingActivityId=null;await loadActivities();toast('卡片已保存');
     }catch(error){status.textContent=error.message;}
   });

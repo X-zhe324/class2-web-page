@@ -123,6 +123,11 @@ try {
 if (JSON.stringify(afterClassmates) !== JSON.stringify(classmates)) {
   throw new Error('Deployment changed D1 classmate profiles. Use the pre-deploy backup to restore data.');
 }
+const adminProbe = await fetch(`${base}/api/activities`, { method: 'POST' });
+if (adminProbe.status !== 401) {
+  const detail = await adminProbe.text();
+  throw new Error(`Deployment admin-write check failed with HTTP ${adminProbe.status}: ${detail || 'expected HTTP 401 when no token is provided'}`);
+}
 for (const [url, expectedHash] of mediaHashes) {
   let response = await fetch(`${base}${url}`, { cache: 'no-store' });
   let hash = response.ok
