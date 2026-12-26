@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import worker from '../src/index.js';
 
 const records = new Map();
@@ -167,5 +168,13 @@ assert.equal(await rootResponse.text(), 'asset-ok:/');
 
 const sphereResponse = await worker.fetch(new Request('https://test.local/sphere/'), env);
 assert.equal(await sphereResponse.text(), 'asset-ok:/sphere/');
+
+for (const pagePath of ['../public/index.html', '../public/entry/index.html']) {
+  const page = await readFile(new URL(pagePath, import.meta.url), 'utf8');
+  assert.match(page, /id="nameMarquee"/, `${pagePath} must include the homepage marquee`);
+  assert.match(page, /id="personModal"/, `${pagePath} must include the story card dialog`);
+  assert.match(page, /id="personProfileForm"/, `${pagePath} must include the profile editor`);
+  assert.match(page, /src="\/entry\/entry\.js"/, `${pagePath} must load the entry page script`);
+}
 
 console.log('Worker API smoke tests passed.');

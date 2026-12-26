@@ -11,6 +11,12 @@ const backupDir = join(root, 'backups', stamp);
 const mediaDir = join(backupDir, 'media');
 await mkdir(mediaDir, { recursive: true });
 
+const adminPreflight = await fetch(`${base}/api/activities`, { method: 'POST' });
+if (adminPreflight.status !== 401) {
+  const detail = await adminPreflight.text();
+  throw new Error(`Deployment stopped before changes because the admin write API is not ready (HTTP ${adminPreflight.status}): ${detail || 'expected HTTP 401 without a token'}`);
+}
+
 async function jsonRequest(path) {
   const response = await fetch(`${base}${path}`, { cache: 'no-store' });
   if (!response.ok) throw new Error(`Backup check failed for ${path}: HTTP ${response.status}`);
