@@ -27,6 +27,31 @@ export default {
         }
       }
 
+      if (url.pathname.startsWith('/api/classmates/')) {
+        let name;
+        const remainder = url.pathname.slice('/api/classmates/'.length);
+        const isProfileRoute = remainder.endsWith('/profile');
+        try {
+          name = decodeURIComponent(isProfileRoute ? remainder.slice(0, -'/profile'.length) : remainder);
+        } catch {
+          return json({ error: '姓名格式不正确' }, 400);
+        }
+        if (!name || name.includes('/') || name.length > 40) return json({ error: '姓名格式不正确' }, 400);
+        if (request.method === 'GET' && !isProfileRoute) return getClassmateStory(env, name);
+        if (request.method === 'PUT' && isProfileRoute) {
+          requireAdmin(request, env);
+          return saveClassmateProfile(request, env, name);
+        }
+        if (request.method === 'PUT' && !isProfileRoute) {
+          requireAdmin(request, env);
+          return saveClassmateStory(request, env, name);
+        }
+        if (request.method === 'DELETE') {
+          requireAdmin(request, env);
+          return deleteClassmateStory(env, name);
+        }
+      }
+
       if (url.pathname.startsWith('/uploads/')) {
         return serveUpload(env, url.pathname.slice('/uploads/'.length));
       }
@@ -66,6 +91,127 @@ async function getActivity(env, id) {
     .bind(id)
     .first();
   return row ? JSON.parse(row.payload) : null;
+}
+
+async function getClassmateStoryRecord(env, name) {
+  const row = await env.DB.prepare('SELECT payload FROM classmate_stories WHERE name = ?')
+    .bind(name)
+    .first();
+  return row ? JSON.parse(row.payload) : { name, pages: [], profile: {} };
+}
+
+async function getClassmateStory(env, name) {
+  const story = await getClassmateStoryRecord(env, name);
+  return json({ ...story, profile: story.profile && typeof story.profile === 'object' ? story.profile : {} });
+}
+
+const CLASSMATE_PROFILE_FIELDS = [
+  'birthday', 'hometown', 'hobbies', 'signature', 'favoriteBook', 'favoriteMusic',
+  'favoriteMovie', 'favoriteFood', 'favoriteGame', 'favoriteCharacter',
+];
+
+async function saveClassmateProfile(request, env, name) {
+  let input;
+  try {
+    input = await request.json();
+  } catch {
+    return json({ error: '个人介绍数据无法读取' }, 400);
+  }
+  const story = await getClassmateStoryRecord(env, name);
+  const profile = Object.fromEntries(CLASSMATE_PROFILE_FIELDS.map((field) => [
+    field,
+    String(input?.[field] || '').trim().slice(0, 600),
+  ]));
+  const updated = {
+    ...story,
+    name,
+    pages: Array.isArray(story.pages) ? story.pages : [],
+    profile,
+    updatedAt: new Date().toISOString(),
+  };
+  if (updated.pages.length || CLASSMATE_PROFILE_FIELDS.some((field) => profile[field])) {
+    await env.DB.prepare(
+      'INSERT INTO classmate_stories (name, payload) VALUES (?, ?) ON CONFLICT(name) DO UPDATE SET payload = excluded.payload',
+    ).bind(name, JSON.stringify(updated)).run();
+  } else {
+    await env.DB.prepare('DELETE FROM classmate_stories WHERE name = ?').bind(name).run();
+  }
+  return json(updated);
+}
+
+async function saveClassmateStory(request, env, name) {
+  const form = await request.formData();
+  const uploadedKeys = [];
+  const previous = await getClassmateStoryRecord(env, name);
+  try {
+    let manifest;
+    try {
+      manifest = JSON.parse(String(form.get('pageManifest') || '[]'));
+    } catch {
+      throw new Error('图文页数据无法读取，请重新编辑后保存。');
+    }
+    if (!Array.isArray(manifest) || manifest.length > 12) {
+      throw new Error('每张同学卡片最多 12 页图文内容。');
+    }
+
+    const pages = [];
+    for (let index = 0; index < manifest.length; index += 1) {
+      const page = manifest[index] || {};
+      const file = form.get(`pageImage${index}`);
+      let image = String(page.image || '');
+      if (file && typeof file.arrayBuffer === 'function' && file.size > 0) {
+        if (file.size > MAX_IMAGE_BYTES) throw new Error(`第 ${index + 1} 页照片超过 12 MB。`);
+        if (!IMAGE_TYPE.test(file.type || '')) {
+          throw new Error(`第 ${index + 1} 页照片格式不受支持。请使用 JPG、PNG、WebP、GIF 或 AVIF。`);
+        }
+        const extension = ({
+          'image/jpeg': 'jpg',
+          'image/png': 'png',
+          'image/webp': 'webp',
+          'image/gif': 'gif',
+          'image/avif': 'avif',
+        })[file.type.toLowerCase()];
+        const key = `${crypto.randomUUID()}.${extension}`;
+        await env.STORY_IMAGES.put(key, await file.arrayBuffer(), {
+          httpMetadata: { contentType: file.type },
+        });
+        uploadedKeys.push(key);
+        image = `/uploads/${key}`;
+      }
+      if (!image || (!image.startsWith('/scenes/') && !image.startsWith('/uploads/'))) {
+        throw new Error(`第 ${index + 1} 页照片地址无效或尚未选择照片。`);
+      }
+      const text = String(page.text || '').trim();
+      if (!text) throw new Error(`请为第 ${index + 1} 页填写文字。`);
+      pages.push({ image, text });
+    }
+
+    const story = {
+      ...previous,
+      name,
+      pages,
+      updatedAt: new Date().toISOString(),
+    };
+    if (pages.length || CLASSMATE_PROFILE_FIELDS.some((field) => previous.profile?.[field])) {
+      await env.DB.prepare(
+        'INSERT INTO classmate_stories (name, payload) VALUES (?, ?) ON CONFLICT(name) DO UPDATE SET payload = excluded.payload',
+      ).bind(name, JSON.stringify(story)).run();
+    } else {
+      await env.DB.prepare('DELETE FROM classmate_stories WHERE name = ?').bind(name).run();
+    }
+    await removeUnusedUploads(env, previous, story);
+    return json(story);
+  } catch (error) {
+    await Promise.all(uploadedKeys.map((key) => env.STORY_IMAGES.delete(key)));
+    throw error;
+  }
+}
+
+async function deleteClassmateStory(env, name) {
+  const previous = await getClassmateStoryRecord(env, name);
+  await env.DB.prepare('DELETE FROM classmate_stories WHERE name = ?').bind(name).run();
+  await removeUnusedUploads(env, previous, {});
+  return json({ ok: true });
 }
 
 async function createActivity(request, env) {

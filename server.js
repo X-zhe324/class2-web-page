@@ -9,6 +9,7 @@ const root = __dirname;
 const dataDir = path.join(root, 'data');
 const uploadDir = path.join(root, 'uploads');
 const dataFile = path.join(dataDir, 'activities.json');
+const classmateStoriesFile = path.join(dataDir, 'classmate-stories.json');
 fs.mkdirSync(dataDir, { recursive: true });
 fs.mkdirSync(uploadDir, { recursive: true });
 const samples = [
@@ -50,6 +51,56 @@ app.use(express.json());
 app.use('/uploads',express.static(uploadDir));
 app.use('/scenes',express.static(path.join(root,'scenes')));
 app.get('/api/activities',(req,res)=>res.json(readActivities()));
+function readClassmateStories(){try{return JSON.parse(fs.readFileSync(classmateStoriesFile,'utf8'));}catch{return {};}}
+function saveClassmateStories(stories){const temp=`${classmateStoriesFile}.${process.pid}.tmp`;fs.writeFileSync(temp,JSON.stringify(stories,null,2));fs.renameSync(temp,classmateStoriesFile);}
+function getClassmateName(name){
+  const clean=String(name||'').trim();
+  if(!clean||clean.length>40||clean.includes('/'))return null;
+  let roster=[];try{roster=JSON.parse(fs.readFileSync(path.join(root,'entry','names.json'),'utf8'));}catch{}
+  return roster.includes(clean)?clean:null;
+}
+const classmateProfileFields=['birthday','hometown','hobbies','signature','favoriteBook','favoriteMusic','favoriteMovie','favoriteFood','favoriteGame','favoriteCharacter'];
+function collectClassmateStory(req,name,previous={}){
+  let manifest=[];try{manifest=JSON.parse(req.body.pageManifest||'[]');}catch{throw new Error('图文页数据无法读取，请重新编辑后保存。');}
+  if(!Array.isArray(manifest)||manifest.length>12)throw new Error('每张同学卡片最多 12 页图文内容。');
+  const files=new Map((req.files||[]).map(file=>[file.fieldname,file]));
+  const pages=manifest.map((page,index)=>{
+    const file=files.get(`pageImage${index}`);
+    const image=file?`/uploads/${file.filename}`:page.image;
+    if(!image||(!image.startsWith('/scenes/')&&!image.startsWith('/uploads/')))throw new Error(`第 ${index+1} 页照片地址无效或尚未选择照片。`);
+    const text=String(page.text||'').trim();
+    if(!text)throw new Error(`请为第 ${index+1} 页填写文字。`);
+    return {image,text};
+  });
+  return {name,pages,profile:previous.profile||{},updatedAt:new Date().toISOString()};
+}
+app.get('/api/classmates/:name',(req,res)=>{
+  const name=getClassmateName(req.params.name);if(!name)return res.status(400).json({error:'姓名不存在'});
+  const story=readClassmateStories()[name]||{name,pages:[],profile:{}};
+  res.json({...story,profile:story.profile||{}});
+});
+app.put('/api/classmates/:name',upload.any(),(req,res)=>{
+  const name=getClassmateName(req.params.name);if(!name)return res.status(400).json({error:'姓名不存在'});
+  const stories=readClassmateStories(),previous=stories[name]||{name,pages:[]};
+  try{
+    const story=collectClassmateStory(req,name,previous);
+    if(story.pages.length||classmateProfileFields.some(field=>story.profile?.[field]))stories[name]=story;else delete stories[name];
+    saveClassmateStories(stories);removeUnusedUploads(previous,story);res.json(story);
+  }catch(error){res.status(400).json({error:error.message||'保存失败'});}
+});
+app.put('/api/classmates/:name/profile',express.json(),(req,res)=>{
+  const name=getClassmateName(req.params.name);if(!name)return res.status(400).json({error:'姓名不存在'});
+  const stories=readClassmateStories(),previous=stories[name]||{name,pages:[],profile:{}};
+  const profile=Object.fromEntries(classmateProfileFields.map(field=>[field,String(req.body?.[field]||'').trim().slice(0,600)]));
+  const story={...previous,name,pages:Array.isArray(previous.pages)?previous.pages:[],profile,updatedAt:new Date().toISOString()};
+  if(story.pages.length||classmateProfileFields.some(field=>profile[field]))stories[name]=story;else delete stories[name];
+  saveClassmateStories(stories);res.json(story);
+});
+app.delete('/api/classmates/:name',(req,res)=>{
+  const name=getClassmateName(req.params.name);if(!name)return res.status(400).json({error:'姓名不存在'});
+  const stories=readClassmateStories(),previous=stories[name]||{name,pages:[]};
+  delete stories[name];saveClassmateStories(stories);removeUnusedUploads(previous,{});res.json({ok:true});
+});
 function collectStoryItem(req, previous=null){
   const {title,date,description}=req.body;
   if(!title?.trim()||!date||!description?.trim())throw new Error('请填写卡片标题、日期和说明。');

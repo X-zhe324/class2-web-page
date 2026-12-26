@@ -5,20 +5,82 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>启程 · 班级回忆</title>
   <link rel="stylesheet" href="/entry/entry.css">
-</head>
+<link rel="icon" href="/favicon_io/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon_io/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="/favicon_io/favicon-16x16.png"><link rel="apple-touch-icon" href="/favicon_io/apple-touch-icon.png"><link rel="manifest" href="/favicon_io/site.webmanifest"></head>
 <body>
   <main class="entry-page" id="entryPage">
-    <div class="glow glow-top" aria-hidden="true"></div>
-    <div class="glow glow-bottom" aria-hidden="true"></div>
-    <div class="name-marquee" id="nameMarquee" aria-hidden="true"></div>
-    <section class="hero" aria-label="班级回忆启程页">
-      <div class="emblem-wrap">
-        <img class="emblem" src="/entry/school-emblem.png" alt="学校徽标与人物插画">
-      </div>
-      <p class="kicker">二班 · 相聚的时光</p>
-      <h1>让每一次相聚<br><em>更有力量</em></h1>
-      <a class="start-button" href="/sphere/" aria-label="启程">启程</a>
-      <p class="hint">从一张照片，走进我们的故事</p>
+    <div class="entry-backdrop" id="entryBackdrop">
+      <div class="glow glow-top" aria-hidden="true"></div>
+      <div class="glow glow-bottom" aria-hidden="true"></div>
+      <div class="name-marquee" id="nameMarquee" aria-label="点击姓名查看同学故事"></div>
+      <section class="hero" aria-label="班级回忆启程页">
+        <div class="emblem-wrap">
+          <img class="emblem" src="/entry/school-emblem.png" alt="学校徽标与人物插画">
+        </div>
+        <p class="kicker">二班 · 相聚的时光</p>
+        <h1>让每一次相聚<br><em>更有力量</em></h1>
+        <a class="start-button" href="/sphere/" aria-label="启程">启程</a>
+        <p class="hint">从一张照片，走进我们的故事</p>
+      </section>
+    </div>
+
+    <section class="person-modal" id="personModal" aria-hidden="true">
+      <article class="person-detail-card" role="dialog" aria-modal="true" aria-labelledby="personCardTitle">
+        <button class="person-close" id="personClose" type="button" aria-label="关闭">×</button>
+        <div class="person-image-wrap">
+          <img id="personImage" src="/scenes/welcome.svg" alt="同学故事照片">
+          <button class="person-arrow person-prev" id="personPrev" type="button" aria-label="上一页">‹</button>
+          <button class="person-arrow person-next" id="personNext" type="button" aria-label="下一页">›</button>
+          <span class="person-page-count" id="personPageCount"></span>
+        </div>
+        <div class="person-copy">
+          <p class="person-eyebrow">二班 · 同学故事</p>
+          <h2 id="personCardTitle"></h2>
+          <p id="personCardText"></p>
+          <div class="person-card-actions">
+            <button class="person-edit-button" id="personEditButton" type="button">编辑图文卡</button>
+            <button class="person-edit-button" id="personDetailsButton" type="button">了解详情</button>
+          </div>
+          <p class="person-status" id="personCardStatus" aria-live="polite"></p>
+        </div>
+      </article>
+    </section>
+
+    <section class="person-modal person-profile-modal" id="personProfileModal" aria-hidden="true">
+      <article class="person-profile-card" role="dialog" aria-modal="true" aria-labelledby="personProfileTitle">
+        <button class="person-close" id="personProfileClose" type="button" aria-label="关闭个人介绍">×</button>
+        <p class="person-eyebrow">二班 · 个人介绍</p>
+        <h2 id="personProfileTitle">了解TA背后的故事</h2>
+        <h3 class="person-profile-name" id="personProfileName"></h3>
+        <dl class="person-profile-fields" id="personProfileFields"></dl>
+        <button class="person-edit-button" id="personProfileEdit" type="button">编辑个人介绍</button>
+        <p class="person-editor-status" id="personProfileStatus" aria-live="polite"></p>
+      </article>
+    </section>
+
+    <section class="person-modal person-editor-modal person-profile-editor-modal" id="personProfileEditorModal" aria-hidden="true">
+      <form class="person-editor-card person-profile-editor-card" id="personProfileForm" role="dialog" aria-modal="true" aria-labelledby="personProfileEditorTitle">
+        <button class="person-close" id="personProfileEditorClose" type="button" aria-label="关闭编辑器">×</button>
+        <p class="person-eyebrow">二班 · 同学故事编辑</p>
+        <h2 id="personProfileEditorTitle">编辑个人介绍</h2>
+        <p class="person-editor-name" id="personProfileEditorName"></p>
+        <div class="person-profile-inputs" id="personProfileInputs"></div>
+        <button class="person-save-button" id="personProfileSaveButton" type="submit">保存个人介绍</button>
+        <p class="person-editor-status" id="personProfileEditorStatus" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="person-modal person-editor-modal" id="personEditorModal" aria-hidden="true">
+      <form class="person-editor-card" id="personEditorForm" role="dialog" aria-modal="true" aria-labelledby="personEditorTitle">
+        <button class="person-close" id="personEditorClose" type="button" aria-label="关闭编辑器">×</button>
+        <p class="person-eyebrow">二班 · 同学故事编辑</p>
+        <h2 id="personEditorTitle">编辑图文卡</h2>
+        <p class="person-editor-name" id="personEditorName"></p>
+        <div class="person-editor-pages" id="personEditorPages"></div>
+        <button class="person-add-page" id="personAddPage" type="button">＋ 添加一页</button>
+        <p class="person-editor-tip">每页填写文字并选择照片，最多 12 页，每张照片不超过 12 MB。</p>
+        <button class="person-save-button" id="personSaveButton" type="submit">保存图文卡</button>
+        <p class="person-editor-status" id="personEditorStatus" aria-live="polite"></p>
+      </form>
     </section>
   </main>
   <script src="/entry/entry.js"></script>

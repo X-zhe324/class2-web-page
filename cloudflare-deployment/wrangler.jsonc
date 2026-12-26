@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "class-memory-2026cs2",
+  "name": "class2-web-page",
   "main": "src/index.js",
   "compatibility_date": "2026-12-24",
   "assets": {
@@ -12,7 +12,7 @@
     {
       "binding": "DB",
       "database_name": "class-memory-2026cs2",
-      "database_id": "REPLACE_AFTER_CREATE"
+      "database_id": "a7d7d179-f43c-4739-a200-49eb995ef1dd"
     }
   ],
   "r2_buckets": [

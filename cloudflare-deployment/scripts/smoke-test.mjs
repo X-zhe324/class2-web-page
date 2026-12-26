@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import worker from '../src/index.js';
 
 const records = new Map();
+const classmateStories = new Map();
+const storedImages = new Map();
 let nextOrder = 1;
 const env = {
   ADMIN_TOKEN: 'local-test-token',
@@ -25,6 +27,10 @@ const env = {
             const row = records.get(values[0]);
             return row ? { payload: row.payload } : null;
           }
+          if (sql.startsWith('SELECT payload FROM classmate_stories WHERE name = ?')) {
+            const payload = classmateStories.get(values[0]);
+            return payload ? { payload } : null;
+          }
           return null;
         },
         async run() {
@@ -37,15 +43,27 @@ const env = {
             if (row) row.payload = values[0];
           } else if (sql.startsWith('DELETE FROM activities')) {
             records.delete(values[0]);
+          } else if (sql.startsWith('INSERT INTO classmate_stories')) {
+            classmateStories.set(values[0], values[1]);
+          } else if (sql.startsWith('DELETE FROM classmate_stories')) {
+            classmateStories.delete(values[0]);
           }
         },
       };
     },
   },
   STORY_IMAGES: {
-    async get() { return null; },
-    async put() {},
-    async delete() {},
+    async get(key) {
+      const value = storedImages.get(key);
+      if (!value) return null;
+      return {
+        body: value,
+        httpEtag: 'test-etag',
+        writeHttpMetadata(headers) { headers.set('Content-Type', 'image/png'); },
+      };
+    },
+    async put(key, value) { storedImages.set(key, value); },
+    async delete(key) { storedImages.delete(key); },
   },
   ASSETS: {
     async fetch(request) { return new Response(`asset-ok:${new URL(request.url).pathname}`); },
@@ -58,6 +76,53 @@ assert.deepEqual(await getResponse.json(), []);
 
 const deniedResponse = await worker.fetch(new Request('https://test.local/api/activities', { method: 'POST' }), env);
 assert.equal(deniedResponse.status, 401);
+
+const classmateName = '测试同学';
+const classmateUrl = `https://test.local/api/classmates/${encodeURIComponent(classmateName)}`;
+const emptyClassmateResponse = await worker.fetch(new Request(classmateUrl), env);
+assert.deepEqual(await emptyClassmateResponse.json(), { name: classmateName, pages: [], profile: {} });
+const deniedClassmateResponse = await worker.fetch(new Request(classmateUrl, { method: 'PUT' }), env);
+assert.equal(deniedClassmateResponse.status, 401);
+
+const classmateForm = new FormData();
+classmateForm.set('pageManifest', JSON.stringify([{ image: '/scenes/welcome.svg', text: '大家一起开启新的故事。' }]));
+const saveClassmateResponse = await worker.fetch(new Request(classmateUrl, {
+  method: 'PUT',
+  headers: { Authorization: 'Bearer local-test-token' },
+  body: classmateForm,
+}), env);
+assert.equal(saveClassmateResponse.status, 200);
+assert.equal((await saveClassmateResponse.json()).pages[0].text, '大家一起开启新的故事。');
+const readClassmateResponse = await worker.fetch(new Request(classmateUrl), env);
+assert.equal((await readClassmateResponse.json()).pages.length, 1);
+const profileUrl = `${classmateUrl}/profile`;
+const profileResponse = await worker.fetch(new Request(profileUrl, {
+  method: 'PUT',
+  headers: { Authorization: 'Bearer local-test-token', 'Content-Type': 'application/json' },
+  body: JSON.stringify({ birthday: '2006-01-02', signature: '保持好奇，继续向前。', unknown: 'ignored' }),
+}), env);
+assert.equal(profileResponse.status, 200);
+const savedProfile = await profileResponse.json();
+assert.equal(savedProfile.profile.signature, '保持好奇，继续向前。');
+assert.equal(savedProfile.profile.unknown, undefined);
+const profileStory = await worker.fetch(new Request(classmateUrl), env);
+assert.equal((await profileStory.json()).profile.birthday, '2006-01-02');
+const clearClassmateForm = new FormData();
+clearClassmateForm.set('pageManifest', '[]');
+const clearClassmateResponse = await worker.fetch(new Request(classmateUrl, {
+  method: 'PUT',
+  headers: { Authorization: 'Bearer local-test-token' },
+  body: clearClassmateForm,
+}), env);
+assert.deepEqual((await clearClassmateResponse.json()).pages, []);
+const profileAfterPageClear = await worker.fetch(new Request(classmateUrl), env);
+assert.equal((await profileAfterPageClear.json()).profile.signature, '保持好奇，继续向前。');
+const clearProfileResponse = await worker.fetch(new Request(profileUrl, {
+  method: 'PUT',
+  headers: { Authorization: 'Bearer local-test-token', 'Content-Type': 'application/json' },
+  body: JSON.stringify({}),
+}), env);
+assert.equal(clearProfileResponse.status, 200);
 
 const form = new FormData();
 form.set('title', '部署冒烟测试');
