@@ -11,5 +11,6 @@
 - D1 数据库 `class-memory-2026cs2` 当前保存 28 条活动记录，R2 桶 `class-memory-2026cs2-images` 保存上传的图片。
 - 管理写入接口通过 Cloudflare Worker Secret `ADMIN_TOKEN` 保护。浏览器第一次新增、编辑或删除时会提示管理员密码。
 - 本地单元冒烟测试运行 `npm test`。线上连通性测试运行 `npm run test:live`，它会提示管理员密码，创建临时活动并上传、读取、删除测试图片，随后删除临时活动。
+- 推荐通过 `npm run deploy` 发布。该命令会先备份 D1、活动和个人介绍数据及其引用的上传图片到 `backups/`，然后部署并逐项核对数据和图片哈希。备份目录已加入 `.gitignore`，不会推送到 GitHub。
 
 部署前需完成 Cloudflare 邮箱验证，并创建 D1 数据库与 R2 bucket。不要将 `.local-admin-token.txt` 上传到 `public/` 或提交到版本库。

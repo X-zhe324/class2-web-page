@@ -119,9 +119,16 @@ function collectStoryItem(req, previous=null){
   return {id:previous?.id||crypto.randomUUID(),title:title.trim(),date,description:description.trim(),cover:pages[0].image,photos:pages.map(page=>page.image),pages,sample:false};
 }
 function removeUnusedUploads(previous,next){
-  const retained=new Set([next.cover,...(next.photos||[])].filter(Boolean));
-  for(const url of [previous.cover,...(previous.photos||[]),...(previous.pages||[]).map(page=>page.image)]){
-    if(url?.startsWith('/uploads/')&&!retained.has(url))fs.rmSync(path.join(uploadDir,path.basename(url)),{force:true});
+  const retained=new Set([next.cover,...(next.photos||[]),...(next.pages||[]).map(page=>page.image)].filter(Boolean));
+  const candidates=[previous.cover,...(previous.photos||[]),...(previous.pages||[]).map(page=>page.image)];
+  const referenced=new Set();
+  for(const item of [...readActivities(),...Object.values(readClassmateStories())]){
+    for(const url of [item.cover,...(item.photos||[]),...(item.pages||[]).map(page=>page.image)]){
+      if(typeof url==='string'&&url.startsWith('/uploads/'))referenced.add(path.basename(url));
+    }
+  }
+  for(const url of candidates){
+    if(url?.startsWith('/uploads/')&&!retained.has(url)&&!referenced.has(path.basename(url)))fs.rmSync(path.join(uploadDir,path.basename(url)),{force:true});
   }
 }
 app.post('/api/activities',upload.any(),(req,res)=>{

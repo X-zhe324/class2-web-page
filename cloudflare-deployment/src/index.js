@@ -323,16 +323,38 @@ async function collectStoryItem(form, env, previous, uploadedKeys) {
 }
 
 async function removeUnusedUploads(env, previous, next) {
-  const retained = new Set([next.cover, ...(next.photos || [])].filter(Boolean));
+  const retained = new Set([
+    next.cover,
+    ...(next.photos || []),
+    ...(next.pages || []).map((page) => page.image),
+  ].filter(Boolean));
   const candidates = [
     previous.cover,
     ...(previous.photos || []),
     ...(previous.pages || []).map((page) => page.image),
   ];
-  const obsolete = new Set(candidates
+  const possibleOrphans = new Set(candidates
     .filter((image) => typeof image === 'string' && image.startsWith('/uploads/') && !retained.has(image))
     .map((image) => image.slice('/uploads/'.length)));
-  await Promise.all([...obsolete].map((key) => env.STORY_IMAGES.delete(key)));
+  if (!possibleOrphans.size) return;
+
+  const referenced = new Set();
+  const [activities, classmateStories] = await Promise.all([
+    env.DB.prepare('SELECT payload FROM activities').all(),
+    env.DB.prepare('SELECT payload FROM classmate_stories').all(),
+  ]);
+  for (const row of [...(activities.results || []), ...(classmateStories.results || [])]) {
+    let item;
+    try { item = JSON.parse(row.payload); } catch { continue; }
+    const images = [item.cover, ...(item.photos || []), ...(item.pages || []).map((page) => page.image)];
+    for (const image of images) {
+      if (typeof image === 'string' && image.startsWith('/uploads/')) {
+        referenced.add(image.slice('/uploads/'.length));
+      }
+    }
+  }
+  const safeToDelete = [...possibleOrphans].filter((key) => !referenced.has(key));
+  await Promise.all(safeToDelete.map((key) => env.STORY_IMAGES.delete(key)));
 }
 
 async function serveUpload(env, encodedKey) {

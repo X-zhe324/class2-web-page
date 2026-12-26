@@ -6,7 +6,8 @@
     "db:generate-migration": "node scripts/generate-migration.mjs",
     "test": "node scripts/smoke-test.mjs",
     "test:live": "node scripts/live-smoke-test.mjs",
-    "deploy": "wrangler deploy",
+    "deploy": "node scripts/safe-deploy.mjs",
+    "deploy:worker": "wrangler deploy",
     "dev": "wrangler dev",
     "db:migrate:remote": "wrangler d1 migrations apply class-memory-2026cs2 --remote"
   },
