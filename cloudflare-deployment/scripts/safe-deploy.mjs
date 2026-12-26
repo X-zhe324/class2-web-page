@@ -34,6 +34,14 @@ function collectImages(value, result = new Set()) {
   return result;
 }
 
+function imageMime(bytes, name) {
+  if (bytes[0] === 0xff && bytes[1] === 0xd8) return 'image/jpeg';
+  if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return 'image/png';
+  if (String.fromCharCode(...bytes.slice(0, 6)).startsWith('GIF8')) return 'image/gif';
+  if (String.fromCharCode(...bytes.slice(0, 4)) === 'RIFF' && String.fromCharCode(...bytes.slice(8, 12)) === 'WEBP') return 'image/webp';
+  return ({ jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', avif: 'image/avif' })[name.split('.').pop()?.toLowerCase()] || 'application/octet-stream';
+}
+
 let activities;
 try {
   activities = await jsonRequest('/api/activities');
@@ -122,7 +130,7 @@ for (const [url, expectedHash] of mediaHashes) {
     : null;
   if (hash !== expectedHash) {
     const name = url.slice('/uploads/'.length);
-    const mime = ({ jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', avif: 'image/avif' })[name.split('.').pop()?.toLowerCase()] || 'application/octet-stream';
+    const mime = imageMime(new Uint8Array(await readFile(join(mediaDir, name))), name);
     const restore = spawnSync(process.execPath, [wrangler, 'r2', 'object', 'put', `class-memory-2026cs2-images/${name}`, '--remote', '--file', join(mediaDir, name), '--content-type', mime], { cwd: root, stdio: 'inherit', windowsHide: true });
     if (restore.status !== 0) throw new Error(`Deployment changed or removed image ${url}, and automatic R2 restore failed`);
     response = await fetch(`${base}${url}`, { cache: 'no-store' });
