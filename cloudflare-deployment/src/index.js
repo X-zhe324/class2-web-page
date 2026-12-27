@@ -42,6 +42,10 @@ export default {
           requireAdmin(request, env);
           return saveClassmateProfile(request, env, name);
         }
+        if (request.method === 'DELETE' && isProfileRoute) {
+          requireAdmin(request, env);
+          return deleteClassmateProfile(env, name);
+        }
         if (request.method === 'PUT' && !isProfileRoute) {
           requireAdmin(request, env);
           return saveClassmateStory(request, env, name);
@@ -130,6 +134,25 @@ async function saveClassmateProfile(request, env, name) {
     updatedAt: new Date().toISOString(),
   };
   if (updated.pages.length || CLASSMATE_PROFILE_FIELDS.some((field) => profile[field])) {
+    await env.DB.prepare(
+      'INSERT INTO classmate_stories (name, payload) VALUES (?, ?) ON CONFLICT(name) DO UPDATE SET payload = excluded.payload',
+    ).bind(name, JSON.stringify(updated)).run();
+  } else {
+    await env.DB.prepare('DELETE FROM classmate_stories WHERE name = ?').bind(name).run();
+  }
+  return json(updated);
+}
+
+async function deleteClassmateProfile(env, name) {
+  const story = await getClassmateStoryRecord(env, name);
+  const updated = {
+    ...story,
+    name,
+    pages: Array.isArray(story.pages) ? story.pages : [],
+    profile: {},
+    updatedAt: new Date().toISOString(),
+  };
+  if (updated.pages.length) {
     await env.DB.prepare(
       'INSERT INTO classmate_stories (name, payload) VALUES (?, ?) ON CONFLICT(name) DO UPDATE SET payload = excluded.payload',
     ).bind(name, JSON.stringify(updated)).run();

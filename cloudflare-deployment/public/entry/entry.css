@@ -389,7 +389,19 @@ h1 em { font-style: normal; color: #0450a6; }
 .person-profile-fields dt { color: #52749c; letter-spacing: .04em; }
 .person-profile-fields dd { color: #214a7b; font-family: var(--serif); }
 .person-profile-fields dd:empty::after { content: "　"; }
-.person-profile-card > .person-edit-button { margin-top: 20px; }
+.person-profile-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 20px; }
+.person-delete-profile-button {
+  padding: 9px 15px;
+  border: 1px solid rgba(151, 72, 72, .22);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .72);
+  color: #9a5050;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background .2s ease, border-color .2s ease;
+}
+.person-delete-profile-button:hover { border-color: rgba(151, 72, 72, .42); background: #fff5f4; }
+.person-delete-profile-button:disabled { opacity: .6; cursor: progress; }
 .person-profile-editor-card h2 { margin-top: 9px; }
 .person-profile-editor-modal { place-items: start center; padding-top: max(12px, 3vh); }
 .person-profile-editor-card { max-height: calc(100dvh - 28px); }

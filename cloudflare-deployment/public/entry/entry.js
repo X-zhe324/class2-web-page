@@ -429,6 +429,29 @@
     }
   });
   document.getElementById("personProfileEdit").addEventListener("click", openProfileEditor);
+  document.getElementById("personProfileDelete").addEventListener("click", async (event) => {
+    if (!activeName) return;
+    const confirmed = window.confirm(`确定删除${activeName}的个人介绍卡吗？这只会清空个人资料，图文故事和照片会保留。`);
+    if (!confirmed) return;
+    const button = event.currentTarget;
+    button.disabled = true;
+    const status = document.getElementById("personProfileStatus");
+    status.textContent = "正在删除个人介绍卡…";
+    try {
+      const response = await authorizedFetch(`/api/classmates/${encodeURIComponent(activeName)}/profile`, {
+        method: "DELETE",
+      });
+      const result = await readJsonResponse(response, "删除个人介绍卡");
+      if (!response.ok) throw new Error(result.error || "删除失败");
+      activeProfile = {};
+      renderProfile();
+      status.textContent = "个人介绍卡已删除，图文故事和照片已保留。";
+    } catch (error) {
+      status.textContent = error.message || "删除失败，请稍后重试。";
+    } finally {
+      button.disabled = false;
+    }
+  });
   document.getElementById("personProfileEditorClose").addEventListener("click", () => {
     profileEditorModal.classList.remove("open");
     profileEditorModal.setAttribute("aria-hidden", "true");

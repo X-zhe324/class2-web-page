@@ -114,6 +114,23 @@ const savedProfile = await profileResponse.json();
 assert.equal(savedProfile.profile.signature, '保持好奇，继续向前。');
 assert.equal(savedProfile.profile.unknown, undefined);
 assert.equal(storedImages.has(storyImageKey), true, 'Profile update must retain the classmate story image');
+const deniedProfileDelete = await worker.fetch(new Request(profileUrl, { method: 'DELETE' }), env);
+assert.equal(deniedProfileDelete.status, 401, 'Profile deletion must require admin authorization');
+const deleteProfileResponse = await worker.fetch(new Request(profileUrl, {
+  method: 'DELETE',
+  headers: { Authorization: 'Bearer local-test-token' },
+}), env);
+assert.equal(deleteProfileResponse.status, 200);
+const deletedProfile = await deleteProfileResponse.json();
+assert.deepEqual(deletedProfile.profile, {});
+assert.equal(deletedProfile.pages.length, 1, 'Deleting a profile must retain its story pages');
+assert.equal(storedImages.has(storyImageKey), true, 'Deleting a profile must retain its story image');
+const restoreProfileResponse = await worker.fetch(new Request(profileUrl, {
+  method: 'PUT',
+  headers: { Authorization: 'Bearer local-test-token', 'Content-Type': 'application/json' },
+  body: JSON.stringify({ birthday: '2006-01-02', signature: '保持好奇，继续向前。' }),
+}), env);
+assert.equal(restoreProfileResponse.status, 200);
 const editClassmateForm = new FormData();
 editClassmateForm.set('pageManifest', JSON.stringify([{ image: savedClassmateStory.pages[0].image, text: '只改文字，照片仍要保留。' }]));
 const editClassmateResponse = await worker.fetch(new Request(classmateUrl, {
@@ -174,6 +191,7 @@ for (const pagePath of ['../public/index.html', '../public/entry/index.html']) {
   assert.match(page, /id="nameMarquee"/, `${pagePath} must include the homepage marquee`);
   assert.match(page, /id="personModal"/, `${pagePath} must include the story card dialog`);
   assert.match(page, /id="personProfileForm"/, `${pagePath} must include the profile editor`);
+  assert.match(page, /id="personProfileDelete"/, `${pagePath} must include profile-card deletion`);
   assert.match(page, /src="\/entry\/entry\.js"/, `${pagePath} must load the entry page script`);
 }
 

@@ -87,9 +87,17 @@ try {
   if (!profileResponse.ok || profileResult.profile?.signature !== '线上个人介绍验收') {
     throw new Error(`Classmate profile save failed: ${profileResponse.status}`);
   }
+  const deleteProfileResponse = await fetch(`${classmateUrl}/profile`, { method: 'DELETE', headers });
+  const deleteProfileResult = await deleteProfileResponse.json();
+  if (!deleteProfileResponse.ok || Object.keys(deleteProfileResult.profile || {}).length) {
+    throw new Error(`Classmate profile delete failed: ${deleteProfileResponse.status}`);
+  }
+  if (deleteProfileResult.pages?.length !== 1) {
+    throw new Error('Deleting the personal profile unexpectedly removed the classmate story pages');
+  }
   const savedStory = await (await fetch(classmateUrl)).json();
-  if (savedStory.profile?.birthday !== '2006-01-02' || savedStory.pages?.length !== 1) {
-    throw new Error('Classmate profile and story pages were not both preserved');
+  if (Object.keys(savedStory.profile || {}).length || savedStory.pages?.length !== 1) {
+    throw new Error('Classmate profile deletion did not preserve only the story pages');
   }
   const clearStoryResponse = await fetch(classmateUrl, { method: 'DELETE', headers });
   if (!clearStoryResponse.ok) throw new Error(`Classmate story cleanup failed: ${clearStoryResponse.status}`);
