@@ -3,6 +3,9 @@ import { store, applySettingsToDOM, saveSettings, emit, initCursorTrail } from '
 import { registerRoute, startRouter, navigate } from './router.js';
 import { mountTopbar, updateTopbarActive } from './ui/topbar.js';
 import { renderNavView } from './views/nav.js';
+import { renderHomeView } from './views/home.js';
+import { renderRouteView } from './views/route.js';
+import { renderSectionView } from './views/section.js';
 import { toast } from './ui/dialog.js';
 
 function placeholder(label, stage) {
@@ -25,9 +28,9 @@ initCursorTrail();
 mountTopbar(navigate);
 
 registerRoute('/nav', renderNavView);
-registerRoute('/home', placeholder('首页 Hero', '阶段 2'));
-registerRoute('/route', placeholder('校园全线图', '阶段 2'));
-registerRoute('/section', placeholder('时间剖面', '阶段 2'));
+registerRoute('/home', renderHomeView);
+registerRoute('/route', renderRouteView);
+registerRoute('/section', renderSectionView);
 registerRoute('/archive', placeholder('活动档案', '阶段 3'));
 registerRoute('/notes', placeholder('同学手记', '阶段 4'));
 registerRoute('/profile', placeholder('班级档案', '阶段 4'));
