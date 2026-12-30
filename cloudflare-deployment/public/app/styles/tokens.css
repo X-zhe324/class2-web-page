@@ -1,0 +1,70 @@
+@font-face {
+  font-family: 'Archivo Black';
+  src: url('/fonts/ArchivoBlack-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/JetBrainsMono-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/JetBrainsMono-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Core Palette Tokens */
+  --bg-light: #EFEFED;
+  --bg-light-2: #F6F6F4;
+  --ink: #16181B;
+  --ink-soft: rgba(22, 24, 27, 0.64);
+  --dark: #1C1F23;
+  --dark-2: #262A30;
+  --line: rgba(22, 24, 27, 0.14);
+  --line-dark: rgba(255, 255, 255, 0.14);
+
+  /* Accent & Poster Palettes */
+  --accent: #FFE500;
+  --accent-ink: #16181B;
+  --cyan: #4CC6DB;
+  --poster-red: #E5462B;
+  --poster-blue: #1E4FD6;
+  --paper: #F1EAD7;
+
+  /* Dynamic Tuning Variables (accessible via window.CS2_DEBUG) */
+  --hud-opacity: 1;
+  --split-x: 56%;
+  --split-skew: 6.5%;
+
+  /* Typography */
+  --font-display: 'Archivo Black', 'Bahnschrift', 'Arial Black', sans-serif;
+  --font-zh: 'HarmonyOS Sans SC', 'MiSans', 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Consolas', 'Cascadia Mono', monospace;
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur-fast: 0.2s;
+  --dur-mid: 0.45s;
+  --dur-slow: 0.7s;
+
+  /* Layout */
+  --topbar-h: 62px;
+  --max-w: 1680px;
+}
+
+/* Optional dark theme for terminal/global inversion */
+:root[data-theme='dark'] {
+  --bg-light: #181B1F;
+  --bg-light-2: #22262C;
+  --ink: #F2F2EE;
+  --ink-soft: rgba(242, 242, 238, 0.66);
+  --line: rgba(255, 255, 255, 0.14);
+}
