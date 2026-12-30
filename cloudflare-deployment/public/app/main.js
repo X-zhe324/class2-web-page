@@ -9,6 +9,8 @@ import { renderSectionView } from './views/section.js';
 import { renderArchiveView } from './views/archive.js';
 import { renderNotesView } from './views/notes.js';
 import { renderProfileView } from './views/profile.js';
+import { renderGalleryView } from './views/gallery.js';
+import { renderSphereView } from './views/sphere.js';
 import { toast } from './ui/dialog.js';
 
 function placeholder(label, stage) {
@@ -37,8 +39,8 @@ registerRoute('/section', renderSectionView);
 registerRoute('/archive', renderArchiveView);
 registerRoute('/notes', renderNotesView);
 registerRoute('/profile', renderProfileView);
-registerRoute('/gallery', placeholder('影像记录', '阶段 5'));
-registerRoute('/sphere', placeholder('空间底片 · 3D 照片球', '阶段 5'));
+registerRoute('/gallery', renderGalleryView);
+registerRoute('/sphere', renderSphereView);
 registerRoute('/terminal', placeholder('班级终端', '阶段 6'));
 
 // Global F12 debug interface
