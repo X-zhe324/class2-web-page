@@ -6,6 +6,7 @@ import { renderNavView } from './views/nav.js';
 import { renderHomeView } from './views/home.js';
 import { renderRouteView } from './views/route.js';
 import { renderSectionView } from './views/section.js';
+import { renderArchiveView } from './views/archive.js';
 import { toast } from './ui/dialog.js';
 
 function placeholder(label, stage) {
@@ -31,7 +32,7 @@ registerRoute('/nav', renderNavView);
 registerRoute('/home', renderHomeView);
 registerRoute('/route', renderRouteView);
 registerRoute('/section', renderSectionView);
-registerRoute('/archive', placeholder('活动档案', '阶段 3'));
+registerRoute('/archive', renderArchiveView);
 registerRoute('/notes', placeholder('同学手记', '阶段 4'));
 registerRoute('/profile', placeholder('班级档案', '阶段 4'));
 registerRoute('/gallery', placeholder('影像记录', '阶段 5'));
