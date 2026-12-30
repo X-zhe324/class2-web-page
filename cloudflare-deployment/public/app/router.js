@@ -57,7 +57,7 @@ export async function renderCurrentRoute(onRouteChange) {
 export function startRouter(onRouteChange) {
   window.addEventListener('hashchange', () => renderCurrentRoute(onRouteChange));
   window.addEventListener('keydown', e => {
-    if (e.target.matches('input,textarea,select,[contenteditable="true"]')) return;
+    if (e.target?.matches?.('input,textarea,select,[contenteditable="true"]')) return;
     if (hasOpenDialog()) return;
     if (e.key === 'j' || e.key === 'J') {
       e.preventDefault(); playTick(880); navigate('/terminal');

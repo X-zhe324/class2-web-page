@@ -77,7 +77,7 @@
   flex-shrink: 0;
 }
 .gal-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.gal-thumb.active { border-color: var(--accent); background: var(--accent); }
+.gal-thumb.active { border-color: var(--accent-bright); background: var(--accent); }
 
 .gal-controls {
   display: flex;
@@ -102,11 +102,11 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  border: 3px solid var(--accent);
+  border: 3px solid var(--accent-bright);
   background: #fff;
   display: grid;
   place-items: center;
-  color: #16181B;
+  color: #14181F;
   font-size: 16px;
 }
 .gal-shutter:hover { transform: scale(1.06); }
@@ -130,10 +130,18 @@
   width: 100%;
   height: 100vh;
   height: 100dvh;
-  background: radial-gradient(ellipse at 50% 45%, #262B33 0%, #191C21 60%, #111317 100%);
-  color: #F4F4F0;
+  background: radial-gradient(ellipse at 50% 45%, #1E293B 0%, #13171E 62%, #0C1016 100%);
+  color: #E9EEF5;
   overflow: hidden;
+  transition: background 0.45s var(--ease);
 }
+.sphere-view.theme-warm {
+  background: radial-gradient(ellipse at 50% 42%, #f4ede1 0%, #e5d8c5 58%, #d2bfa7 100%);
+  color: #2c241d;
+}
+.sphere-view.theme-warm .sphere-hero-title { color: rgba(44, 36, 29, 0.16); }
+.sphere-view.theme-warm .sphere-card { background: #fbf7f0; border-color: rgba(122, 92, 62, 0.25); }
+.sphere-view.theme-warm .btn-ghost-dark { background: rgba(44, 36, 29, 0.08); color: #2c241d; border-color: rgba(44, 36, 29, 0.28); }
 .sphere-head {
   position: absolute;
   left: clamp(18px, 3vw, 42px);
@@ -172,14 +180,15 @@
   margin-left: calc(clamp(120px, 14vw, 188px) / -2);
   margin-top: calc(clamp(120px, 14vw, 188px) / -3);
   padding: 4px;
-  border: 1px solid rgba(255, 229, 0, 0.32);
-  background: #1B1F24;
+  border: 1px solid rgba(46, 155, 255, 0.36);
+  background: #171D26;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
   transform-style: preserve-3d;
   overflow: hidden;
+  transition: border-color 0.2s;
 }
 .sphere-card img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
-.sphere-card:hover { border-color: var(--accent); }
+.sphere-card:hover { border-color: var(--accent-bright); }
 .sphere-hero-title {
   position: absolute;
   left: 50%;
@@ -253,8 +262,8 @@
 }
 .glass-pane img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0.75; }
 .glass-pane.p1 { transform: translateZ(-90px); }
-.glass-pane.p2 { transform: translateZ(0px); border-color: rgba(76, 198, 219, 0.65); }
-.glass-pane.p3 { transform: translateZ(90px); border-color: var(--accent); background: transparent; }
+.glass-pane.p2 { transform: translateZ(0px); border-color: rgba(56, 189, 248, 0.72); }
+.glass-pane.p3 { transform: translateZ(90px); border-color: var(--accent-bright); background: transparent; }
 
 .btn-ghost-dark {
   background: rgba(255, 255, 255, 0.1);
@@ -269,4 +278,11 @@
   .gal-controls { justify-content: space-between; gap: 5px; padding: 7px 8px; overflow-x: auto; }
   .gal-filter-btn { padding: 5px 8px; font-size: 10px; }
   .sphere-card { width: 104px; margin-left: -52px; margin-top: -35px; }
+  .sphere-head { left: 10px; right: 10px; top: 60px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 6px; }
+  .sphere-head::-webkit-scrollbar { display: none; }
+  .sphere-head > *, .sphere-head button { flex-shrink: 0; white-space: nowrap; }
+  .sphere-head .section-badge { font-size: 13px; gap: 6px; }
+  .sphere-head .section-badge .ico { width: 22px; height: 22px; font-size: 11px; }
+  .sphere-head > div { flex-wrap: nowrap !important; }
+  .sphere-head .btn-sm { padding: 6px 9px; font-size: 10.5px; }
 }

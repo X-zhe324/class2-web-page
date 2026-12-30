@@ -1,14 +1,14 @@
 .dot-grid {
   background-color: var(--bg-light);
-  background-image: radial-gradient(rgba(22, 24, 27, 0.11) 1px, transparent 1px);
+  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
   background-size: 20px 20px;
 }
 :root[data-theme='dark'] .dot-grid {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.075) 1px, transparent 1px);
+  background-image: radial-gradient(var(--grid-dot-dark) 1px, transparent 1px);
 }
 .dot-grid-dark {
   background-color: var(--dark);
-  background-image: radial-gradient(rgba(255, 255, 255, 0.075) 1px, transparent 1px);
+  background-image: radial-gradient(var(--grid-dot-dark) 1px, transparent 1px);
   background-size: 22px 22px;
 }
 
@@ -23,7 +23,7 @@
   height: 11px;
   width: 42px;
   flex-shrink: 0;
-  background: repeating-linear-gradient(-55deg, var(--accent) 0 5px, #16181B 5px 10px);
+  background: repeating-linear-gradient(-55deg, var(--accent) 0 5px, #14181F 5px 10px);
 }
 .hazard-sm { width: 26px; height: 9px; }
 
@@ -67,24 +67,25 @@
   align-items: center;
   gap: 6px;
   padding: 3px 9px;
-  border: 1px solid rgba(22, 24, 27, 0.25);
-  background: rgba(255, 255, 255, 0.86);
-  color: #24282E;
+  border: 1px solid rgba(30, 58, 95, 0.24);
+  background: rgba(245, 247, 249, 0.9);
+  color: #1E293B;
   font-family: var(--font-mono);
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.08em;
 }
 :root[data-theme='dark'] .unofficial-pill {
-  background: rgba(28, 31, 35, 0.72);
-  color: rgba(255, 255, 255, 0.72);
+  background: rgba(19, 23, 30, 0.8);
+  color: rgba(233, 238, 245, 0.78);
+  border-color: rgba(148, 178, 212, 0.28);
 }
 .unofficial-pill::before {
   content: '';
   width: 6px;
   height: 6px;
-  background: var(--accent);
-  border: 1px solid #16181B;
+  background: var(--sakura);
+  border: 1px solid #14181F;
   flex-shrink: 0;
 }
 
@@ -98,11 +99,11 @@
 .cross::before, .cross::after {
   content: '';
   position: absolute;
-  background: rgba(22, 24, 27, 0.34);
+  background: rgba(68, 92, 122, 0.42);
 }
 .cross::before { left: 5px; top: 0; width: 1px; height: 11px; }
 .cross::after { top: 5px; left: 0; height: 1px; width: 11px; }
-.cross.light::before, .cross.light::after { background: rgba(255, 255, 255, 0.36); }
+.cross.light::before, .cross.light::after { background: rgba(186, 208, 232, 0.44); }
 
 .contour-svg {
   position: absolute;

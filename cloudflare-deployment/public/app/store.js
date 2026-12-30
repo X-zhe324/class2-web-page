@@ -21,9 +21,26 @@ export const store = {
   splitSkew: 6.5,
   activities: [],
   roster: [],
+  currentUser: null,
   adminConnected: Boolean(sessionStorage.getItem(ADMIN_TOKEN_KEY)),
   lastNonNavRoute: '/home',
 };
+
+export function setCurrentUser(user) {
+  store.currentUser = user && typeof user === 'object' ? user : null;
+  emit('user', store.currentUser);
+  emit('auth', isAdmin());
+}
+
+export function isAdmin() {
+  return store.currentUser?.role === 'admin' || store.adminConnected;
+}
+
+export function canEditMember(apiName) {
+  if (isAdmin()) return true;
+  if (!store.currentUser || store.currentUser.status !== 'active') return false;
+  return Boolean(store.currentUser.displayName && store.currentUser.displayName === apiName);
+}
 
 const listeners = new Set();
 export function subscribe(fn) {
@@ -99,7 +116,7 @@ function tickTrail() {
   if (!store.settings.cursorTrail || store.settings.reducedMotion || document.hidden) {
     trailPts = []; trailRaf = 0; return;
   }
-  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#FFE500';
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent-bright').trim() || '#2E9BFF';
   trailPts = trailPts.filter(p => p.life > 0.04);
   for (let i = 0; i < trailPts.length; i++) {
     const p = trailPts[i];

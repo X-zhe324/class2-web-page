@@ -20,7 +20,7 @@ export function renderNavView(container, { navigate }) {
       <div class="nav-head">
         <span class="tag-num">NAV</span>
         <strong style="font-size:17px;letter-spacing:.08em">栏目导航</strong>
-        <span class="mono" style="font-size:10px;opacity:.55">| NAVIGATION</span>
+        <span class="mono" style="font-size:10px;opacity:.6">| ENDFIELD BLUE</span>
       </div>
 
       <div class="nav-wheel-wrap">
@@ -29,16 +29,20 @@ export function renderNavView(container, { navigate }) {
           <button class="nav-center" type="button" id="v2NavCenter">
             <img class="nav-center-map" src="/assets/renders/campus-route-map.webp" alt="">
             <span class="c-kicker" id="v2NavIdx">01 / CS·2</span>
-            <h3 id="v2NavTitle">活动档案</h3>
-            <span class="c-en" id="v2NavEn">ARCHIVE</span>
+            <h3 id="v2NavTitle">${items[0].label}</h3>
+            <span class="c-en" id="v2NavEn">${items[0].short}</span>
           </button>
         </div>
       </div>
 
       <div class="nav-mobile-grid" id="v2NavMobile"></div>
 
+      <div class="nav-sub-dock" aria-label="HUD 扩展子视图">
+        ${CONFIG.subNavItems.map(s => `<button type="button" class="nav-sub-chip" data-go="${s.route}">${s.label} · ${s.en}</button>`).join('')}
+      </div>
+
       <div class="nav-foot">
-        <span>${CONFIG.brand} // FIELD TERMINAL · ${CONFIG.unofficialNotice}</span>
+        <span>${CONFIG.brand} // ${CONFIG.portalBrand} · ${CONFIG.unofficialNotice}</span>
         <span><span class="keycap">←</span> <span class="keycap">↑</span> <span class="keycap">↓</span> <span class="keycap">→</span> 选择 &nbsp; <span class="keycap">Enter</span> 确认 &nbsp; <span class="keycap">Esc</span> 返回</span>
       </div>
     </section>
@@ -51,7 +55,7 @@ export function renderNavView(container, { navigate }) {
     const a = i * 5;
     const [x1, y1] = polar(i % 6 === 0 ? 114 : 119, a);
     const [x2, y2] = polar(126, a);
-    return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="rgba(255,255,255,${i % 6 === 0 ? 0.65 : 0.2})" stroke-width="${i % 6 === 0 ? 1.8 : 1}"/>`;
+    return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="rgba(186,208,232,${i % 6 === 0 ? 0.68 : 0.22})" stroke-width="${i % 6 === 0 ? 1.8 : 1}"/>`;
   }).join('');
 
   const sectors = items.map((it, i) => {
@@ -65,10 +69,10 @@ export function renderNavView(container, { navigate }) {
   }).join('');
 
   svg.innerHTML = `
-    <circle cx="0" cy="0" r="248" fill="none" stroke="rgba(255,255,255,.12)" stroke-dasharray="4 6"/>
-    <circle cx="0" cy="0" r="129" fill="none" stroke="rgba(255,229,0,.3)"/>
+    <circle cx="0" cy="0" r="248" fill="none" stroke="rgba(186,208,232,.14)" stroke-dasharray="4 6"/>
+    <circle cx="0" cy="0" r="129" fill="none" stroke="rgba(46,155,255,.42)"/>
     ${ticks}
-    <g id="v2NavPointer"><polygon points="0,-131 -7,-115 7,-115" fill="#FFE500"/></g>
+    <g id="v2NavPointer"><polygon points="0,-131 -7,-115 7,-115" fill="#2E9BFF"/></g>
     ${sectors}
   `;
 
@@ -98,16 +102,15 @@ export function renderNavView(container, { navigate }) {
     b.addEventListener('click', () => { playTick(1100); navigate(items[Number(b.dataset.idx)].route); });
   });
   container.querySelector('#v2NavCenter').addEventListener('click', () => navigate(items[activeIdx].route));
+  container.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => navigate(b.dataset.go)));
 
   const onKey = e => {
-    if (e.target.matches('input,textarea,select')) return;
+    if (e.target?.matches?.('input,textarea,select')) return;
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { setIdx(activeIdx + 1); playTick(820, 0.02); }
     else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { setIdx(activeIdx - 1); playTick(820, 0.02); }
     else if (e.key === 'Enter') { navigate(items[activeIdx].route); }
   };
-  const onWheel = e => {
-    setIdx(activeIdx + (e.deltaY > 0 ? 1 : -1));
-  };
+  const onWheel = e => setIdx(activeIdx + (e.deltaY > 0 ? 1 : -1));
   window.addEventListener('keydown', onKey);
   container.addEventListener('wheel', onWheel, { passive: true });
   setIdx(0);

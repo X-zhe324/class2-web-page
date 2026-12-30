@@ -1,6 +1,6 @@
 import { CONFIG } from '../config.js';
 import { fetchActivities, fetchRoster, fetchClassmateStory, saveClassmateProfile, deleteClassmateProfile } from '../api.js';
-import { store, playTick } from '../store.js';
+import { store, canEditMember, playTick } from '../store.js';
 import { openDialog, confirmDialog, toast, escapeHtml } from '../ui/dialog.js';
 
 export async function renderProfileView(container, { param, navigate }) {
@@ -18,6 +18,7 @@ export async function renderProfileView(container, { param, navigate }) {
       <div class="profile-bg-word" aria-hidden="true">${CONFIG.brand}</div>
 
       <div class="profile-head">
+        <button class="btn-outline btn-sm" type="button" id="pBackHome">← 返回总览</button>
         <span class="tag-num">${member ? member.num : '04'}</span>
         <strong style="font-size:18px;letter-spacing:.06em">${member ? `个人档案 · ${escapeHtml(member.displayName)}` : '班级档案'}</strong>
       </div>
@@ -59,7 +60,7 @@ export async function renderProfileView(container, { param, navigate }) {
 
       <div class="profile-bottom">
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn-dark btn-sm" type="button" id="pThemeY">01 工业黄</button>
+          <button class="btn-dark btn-sm" type="button" id="pThemeY">01 终末蓝</button>
           <button class="btn-outline btn-sm" type="button" id="pThemeD">02 深炭灰</button>
           <button class="btn-outline btn-sm" type="button" id="pFlipBtn">翻面</button>
         </div>
@@ -81,6 +82,7 @@ export async function renderProfileView(container, { param, navigate }) {
     pView.classList.toggle('theme-dark', theme === 'dark');
     playTick(theme === 'dark' ? 680 : 940, 0.03);
   };
+  container.querySelector('#pBackHome').addEventListener('click', () => navigate('/home'));
   container.querySelector('#pThemeY').addEventListener('click', () => setTheme('yellow'));
   container.querySelector('#pThemeD').addEventListener('click', () => setTheme('dark'));
   container.querySelector('#pFlipBtn').addEventListener('click', () => {
@@ -89,13 +91,13 @@ export async function renderProfileView(container, { param, navigate }) {
   container.querySelector('#pGoNotes').addEventListener('click', () => navigate('/notes'));
   container.querySelector('#pBackClass')?.addEventListener('click', () => navigate('/profile'));
 
-  // Auto-sleeping spring pendulum drag physics
-  let angle = 0, vel = 0, dragging = false, startX = 0, moved = 0, raf = 0;
+  // Auto-sleeping spring pendulum drag physics with release velocity momentum
+  let angle = 0, vel = 0, dragging = false, startX = 0, prevAngle = 0, moved = 0, raf = 0;
   const tickSpring = () => {
     if (store.settings.reducedMotion) { angle = 0; vel = 0; anchor.style.transform = 'none'; raf = 0; return; }
     if (!dragging) {
-      vel += -angle * 0.14;
-      vel *= 0.88;
+      vel += -angle * 0.12;
+      vel *= 0.89;
       angle += vel;
     }
     anchor.style.transform = `rotate(${angle.toFixed(2)}deg)`;
@@ -109,15 +111,18 @@ export async function renderProfileView(container, { param, navigate }) {
     if (store.settings.reducedMotion || window.innerWidth < 768) {
       moved = 0; dragging = false; return;
     }
-    dragging = true; startX = e.clientX; moved = 0;
-    anchor.setPointerCapture?.(e.pointerId);
+    dragging = true; startX = e.clientX; prevAngle = angle; moved = 0;
+    try { anchor.setPointerCapture?.(e.pointerId); } catch {}
     if (!raf) raf = requestAnimationFrame(tickSpring);
   });
   anchor.addEventListener('pointermove', e => {
     if (!dragging) return;
     const dx = e.clientX - startX;
     moved += Math.abs(dx);
-    angle = Math.max(-22, Math.min(22, dx * 0.12));
+    const nextAngle = Math.max(-22, Math.min(22, dx * 0.13));
+    vel = (nextAngle - prevAngle) * 0.45;
+    prevAngle = nextAngle;
+    angle = nextAngle;
   });
   const endDrag = () => {
     if (moved < 6) {
@@ -134,18 +139,21 @@ export async function renderProfileView(container, { param, navigate }) {
   container.querySelector('#pDetailBtn')?.addEventListener('click', () => {
     if (!member) return;
     const prof = memberStory?.profile || {};
+    const editable = canEditMember(member.apiName);
     const wrap = document.createElement('div');
     const renderFields = () => {
       wrap.innerHTML = `
         <dl class="member-profile-dl">
           ${CONFIG.profileFields.map(([k, label]) => `<dt>${label}</dt><dd>${escapeHtml(prof[k] || '—')}</dd>`).join('')}
         </dl>
-        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap">
-          <button class="btn-danger btn-sm" type="button" id="mpDel">清空个人介绍</button>
-          <button class="btn-accent btn-sm" type="button" id="mpEdit">编辑资料 »</button>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap;align-items:center">
+          ${editable
+            ? `<button class="btn-danger btn-sm" type="button" id="mpDel">清空个人介绍</button>
+               <button class="btn-accent btn-sm" type="button" id="mpEdit">编辑资料 »</button>`
+            : `<span class="mono" style="font-size:9.5px;color:var(--ink-soft)">只读查看（需本人或管理员权限编辑）</span>`}
         </div>
       `;
-      wrap.querySelector('#mpDel').addEventListener('click', async () => {
+      wrap.querySelector('#mpDel')?.addEventListener('click', async () => {
         const ok = await confirmDialog(`确定清空 ${member.displayName} 的个人介绍卡吗？图文故事与照片会保留。`, '清空个人介绍');
         if (!ok) return;
         try {
@@ -156,7 +164,7 @@ export async function renderProfileView(container, { param, navigate }) {
           renderFields();
         } catch (err) { toast(err.message || '删除失败'); }
       });
-      wrap.querySelector('#mpEdit').addEventListener('click', () => {
+      wrap.querySelector('#mpEdit')?.addEventListener('click', () => {
         const form = document.createElement('form');
         form.innerHTML = `
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px">

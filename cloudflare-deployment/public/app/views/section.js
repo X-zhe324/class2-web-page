@@ -36,7 +36,10 @@ export async function renderSectionView(container, { navigate }) {
   container.innerHTML = `
     <section class="section-view dot-grid" aria-label="时间剖面">
       <div>
-        <div class="section-badge"><span class="ico">▲</span>时间剖面</div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+          <button class="btn-outline btn-sm" type="button" id="secBackHome">← 返回总览</button>
+          <div class="section-badge"><span class="ico">▲</span>时间剖面</div>
+        </div>
         <div class="section-counter"><span id="secDayText" style="font-size:1em;color:var(--ink)">064</span><span> / ${TOTAL_DAYS}</span></div>
         <div class="mono" style="font-size:10px;color:var(--ink-soft)" id="secDateLabel">2026-11-04 · 活动密度切片</div>
 
@@ -95,15 +98,15 @@ export async function renderSectionView(container, { navigate }) {
       ctx.lineTo(padL + chartW + ox, H - padB + oy);
       ctx.closePath();
       if (isFront) {
-        ctx.fillStyle = '#FFE500';
+        ctx.fillStyle = '#1E6FEB';
         ctx.fill();
-        ctx.strokeStyle = '#16181B';
+        ctx.strokeStyle = '#14181F';
         ctx.lineWidth = 2.4;
         ctx.stroke();
       } else {
-        ctx.fillStyle = `rgba(28,31,35,${0.08 + (depthLayers - layer) * 0.03})`;
+        ctx.fillStyle = `rgba(30,58,95,${0.06 + (depthLayers - layer) * 0.025})`;
         ctx.fill();
-        ctx.strokeStyle = `rgba(22,24,27,${0.25})`;
+        ctx.strokeStyle = 'rgba(42,72,110,0.28)';
         ctx.lineWidth = 1;
         ctx.stroke();
       }
@@ -111,12 +114,12 @@ export async function renderSectionView(container, { navigate }) {
 
     // Active slice indicator line
     const sx = padL + ((day - 1) / (TOTAL_DAYS - 1)) * chartW;
-    ctx.strokeStyle = '#16181B'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+    ctx.strokeStyle = '#14181F'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
     ctx.beginPath(); ctx.moveTo(sx, 24); ctx.lineTo(sx, H - 36); ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = '#16181B';
+    ctx.fillStyle = '#14181F';
     ctx.fillRect(sx - 34, 16, 68, 22);
-    ctx.fillStyle = '#FFE500';
+    ctx.fillStyle = '#2E9BFF';
     ctx.font = 'bold 12px monospace';
     ctx.textAlign = 'center';
     ctx.fillText(`DAY ${String(day).padStart(3, '0')}`, sx, 31);
@@ -158,6 +161,7 @@ export async function renderSectionView(container, { navigate }) {
     toast('已导出时间剖面 PNG 海报');
   });
   container.querySelector('#secBackBtn').addEventListener('click', () => navigate('/route'));
+  container.querySelector('#secBackHome').addEventListener('click', () => navigate('/home'));
 
   draw();
 }

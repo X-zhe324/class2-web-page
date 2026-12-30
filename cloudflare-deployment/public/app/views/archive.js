@@ -12,7 +12,7 @@ function getVisualForActivity(item) {
     return { src: CONFIG.sceneObjects[slug], isRender: true };
   }
   const cover = item?.cover || item?.photos?.[0] || '/scenes/campus.svg';
-  return { src: cover, isRender: false };
+  return { src: String(cover).includes('undefined.svg') ? '/scenes/campus.svg' : cover, isRender: false };
 }
 
 function getPages(item) {
@@ -30,6 +30,9 @@ export async function renderArchiveView(container, { param, query, navigate }) {
   let activeId = param || '';
   let thumbPage = 0;
 
+  // Turntable drag + inertia state
+  let yaw = 0, pitch = 0, vyaw = 0, vpitch = 0, dragging = false, lastX = 0, lastY = 0, rafTurn = 0, rafDissolve = 0;
+
   const getFiltered = () => campusFilter === 'all' ? all : all.filter(a => getActivityCampus(a) === campusFilter);
 
   container.innerHTML = `
@@ -42,25 +45,29 @@ export async function renderArchiveView(container, { param, query, navigate }) {
       <div class="section-badge arch-head-badge"><span class="ico">▤</span>活动档案</div>
 
       <div class="arch-stage" id="aStage">
-        <svg class="arch-reticle hud-layer" viewBox="0 0 400 400" aria-hidden="true">
-          <circle cx="200" cy="200" r="170" fill="none" stroke="rgba(255,255,255,0.22)" stroke-dasharray="3 6"/>
-          <circle cx="200" cy="200" r="136" fill="none" stroke="rgba(255,229,0,0.3)"/>
-          <line x1="200" y1="16" x2="200" y2="44" stroke="#FFE500"/>
-          <line x1="200" y1="356" x2="200" y2="384" stroke="rgba(255,255,255,0.4)"/>
-          <line x1="16" y1="200" x2="44" y2="200" stroke="rgba(255,255,255,0.4)"/>
-          <line x1="356" y1="200" x2="384" y2="200" stroke="#FFE500"/>
+        <svg class="arch-reticle hud-layer" id="aReticle" viewBox="0 0 400 400" aria-hidden="true">
+          <circle cx="200" cy="200" r="170" fill="none" stroke="rgba(186,208,232,0.26)" stroke-dasharray="3 6"/>
+          <circle cx="200" cy="200" r="136" fill="none" stroke="rgba(46,155,255,0.42)"/>
+          <line x1="200" y1="16" x2="200" y2="44" stroke="#2E9BFF"/>
+          <line x1="200" y1="356" x2="200" y2="384" stroke="rgba(186,208,232,0.45)"/>
+          <line x1="16" y1="200" x2="44" y2="200" stroke="rgba(186,208,232,0.45)"/>
+          <line x1="356" y1="200" x2="384" y2="200" stroke="#2E9BFF"/>
         </svg>
         <div id="aVisualSlot" style="display:grid;place-items:center;width:100%;height:100%;position:relative;z-index:2"></div>
         <canvas class="arch-dissolve" id="aDissolve"></canvas>
       </div>
 
       <div class="arch-azel hud-layer">
-        <div>AZ <b id="aAz">+018°</b></div>
-        <div>EL <b id="aEl">+012°</b></div>
-        <div style="opacity:.6">MOVE TO INSPECT</div>
+        <div>AZ <b id="aAz">+000°</b></div>
+        <div>EL <b id="aEl">+000°</b></div>
+        <div style="opacity:.65">DRAG TO ROTATE TURNTABLE</div>
       </div>
 
       <div class="arch-right dot-grid">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+          <button class="btn-outline btn-sm" type="button" id="aBackHome">← 返回总览</button>
+          <button class="btn-outline btn-sm" type="button" id="aToSphere">3D 照片球 ↗</button>
+        </div>
         <div class="arch-filter-row" id="aFilters"></div>
         <h1 class="arch-code" id="aCode">WELCOME</h1>
         <div class="arch-meta">
@@ -89,32 +96,84 @@ export async function renderArchiveView(container, { param, query, navigate }) {
 
   const dissolveCanvas = container.querySelector('#aDissolve');
   const stage = container.querySelector('#aStage');
+  const reticle = container.querySelector('#aReticle');
 
+  // Pixel-sampled Canvas 2D dissolve transition (Endfield blue accent + real object pixels)
   const runDissolve = () => {
     if (!store.settings.particles || store.settings.reducedMotion) return;
+    cancelAnimationFrame(rafDissolve);
     const rect = stage.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     dissolveCanvas.width = rect.width; dissolveCanvas.height = rect.height;
     const ctx = dissolveCanvas.getContext('2d');
-    const pts = Array.from({ length: 120 }, () => ({
-      x: rect.width * (0.24 + Math.random() * 0.52),
-      y: rect.height * (0.24 + Math.random() * 0.52),
-      vx: (Math.random() - 0.5) * 4.5,
-      vy: (Math.random() - 0.5) * 4.5 - 1,
-      s: 2 + Math.random() * 4,
-      c: Math.random() > 0.72 ? '#FFE500' : 'rgba(235,238,242,0.85)',
-    }));
+    const maxPts = window.innerWidth < 768 ? 190 : 420;
+    const pts = [];
+
+    const imgEl = container.querySelector('#aVisualSlot img');
+    if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
+      try {
+        const sw = 32, sh = 24;
+        const off = document.createElement('canvas'); off.width = sw; off.height = sh;
+        const octx = off.getContext('2d');
+        octx.drawImage(imgEl, 0, 0, sw, sh);
+        const data = octx.getImageData(0, 0, sw, sh).data;
+        const ox = rect.width * 0.22, oy = rect.height * 0.22;
+        const rw = rect.width * 0.56, rh = rect.height * 0.56;
+        for (let y = 0; y < sh; y += 1) {
+          for (let x = 0; x < sw; x += 1) {
+            if (pts.length >= maxPts) break;
+            const i = (y * sw + x) * 4;
+            const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+            const lum = r * 0.299 + g * 0.587 + b * 0.114;
+            if (a > 60 && lum > 28 && Math.random() > 0.35) {
+              const px = ox + (x / sw) * rw;
+              const py = oy + (y / sh) * rh;
+              const dx = px - rect.width * 0.5;
+              const dy = py - rect.height * 0.5;
+              const mag = Math.max(20, Math.hypot(dx, dy));
+              pts.push({
+                x: px, y: py,
+                vx: (dx / mag) * (2.2 + Math.random() * 4.5) + (Math.random() - 0.5) * 1.4,
+                vy: (dy / mag) * (2.2 + Math.random() * 4.5) - 0.8,
+                s: 2.2 + Math.random() * 3.6,
+                c: Math.random() > 0.74 ? '#2E9BFF' : `rgb(${r},${g},${b})`,
+              });
+            }
+          }
+        }
+      } catch {}
+    }
+
+    if (pts.length < 40) {
+      for (let i = 0; i < 140; i++) {
+        pts.push({
+          x: rect.width * (0.24 + Math.random() * 0.52),
+          y: rect.height * (0.24 + Math.random() * 0.52),
+          vx: (Math.random() - 0.5) * 5.2,
+          vy: (Math.random() - 0.5) * 5.2 - 0.8,
+          s: 2 + Math.random() * 4,
+          c: Math.random() > 0.68 ? '#2E9BFF' : 'rgba(218,232,248,0.85)',
+        });
+      }
+    }
+
     let f = 0;
+    const totalFrames = 28; // ~460ms @ 60fps
     const step = () => {
       f++;
       ctx.clearRect(0, 0, dissolveCanvas.width, dissolveCanvas.height);
-      const a = Math.max(0, 1 - f / 22);
+      const a = Math.max(0, 1 - f / totalFrames);
       ctx.globalAlpha = a;
-      pts.forEach(p => { p.x += p.vx; p.y += p.vy; ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.s, p.s); });
-      if (a > 0.02) requestAnimationFrame(step);
-      else ctx.clearRect(0, 0, dissolveCanvas.width, dissolveCanvas.height);
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i];
+        p.x += p.vx; p.y += p.vy;
+        ctx.fillStyle = p.c;
+        ctx.fillRect(p.x, p.y, p.s, p.s);
+      }
+      if (a > 0.02) rafDissolve = requestAnimationFrame(step);
+      else { ctx.clearRect(0, 0, dissolveCanvas.width, dissolveCanvas.height); rafDissolve = 0; }
     };
-    requestAnimationFrame(step);
+    rafDissolve = requestAnimationFrame(step);
   };
 
   const renderFilters = () => {
@@ -125,11 +184,8 @@ export async function renderArchiveView(container, { param, query, navigate }) {
     ];
     root.innerHTML = pills.map(([id, label]) => `<button type="button" class="arch-filter-pill ${campusFilter === id ? 'active' : ''}" data-c="${id}">${label}</button>`).join('');
     root.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-      campusFilter = b.dataset.c;
-      thumbPage = 0;
-      activeId = '';
-      renderFilters();
-      renderActive(true);
+      campusFilter = b.dataset.c; thumbPage = 0; activeId = '';
+      renderFilters(); renderActive(true);
     }));
   };
 
@@ -143,6 +199,18 @@ export async function renderArchiveView(container, { param, query, navigate }) {
     return { item: list[idx], idx, list };
   };
 
+  const applyTurntable = () => {
+    const el = container.querySelector('#aObjEl');
+    if (!el) return;
+    if (store.settings.reducedMotion) { el.style.transform = 'none'; return; }
+    el.style.transform = `rotateY(${yaw.toFixed(1)}deg) rotateX(${pitch.toFixed(1)}deg)`;
+    if (reticle) reticle.style.transform = `rotate(${(yaw * 0.6).toFixed(1)}deg)`;
+    const azEl = container.querySelector('#aAz');
+    const elEl = container.querySelector('#aEl');
+    if (azEl) azEl.textContent = `${yaw >= 0 ? '+' : ''}${String(Math.round(yaw)).padStart(3, '0')}°`;
+    if (elEl) elEl.textContent = `${pitch >= 0 ? '+' : ''}${String(Math.round(pitch)).padStart(3, '0')}°`;
+  };
+
   const renderActive = (withEffect = false) => {
     const { item, idx, list } = getActiveItem();
     const visualSlot = container.querySelector('#aVisualSlot');
@@ -152,8 +220,7 @@ export async function renderArchiveView(container, { param, query, navigate }) {
       container.querySelector('#aCode').textContent = 'EMPTY';
       container.querySelector('#aTitle').textContent = '暂无该校区活动';
       container.querySelector('#aDesc').textContent = '可切换筛选条件或点击「新增」添加活动档案。';
-      visualSlot.innerHTML = '';
-      thumbsBar.innerHTML = '';
+      visualSlot.innerHTML = ''; thumbsBar.innerHTML = '';
       return;
     }
 
@@ -173,6 +240,7 @@ export async function renderArchiveView(container, { param, query, navigate }) {
     visualSlot.innerHTML = vis.isRender
       ? `<img class="arch-obj-img" id="aObjEl" src="${vis.src}" alt="${escapeHtml(item.title)}">`
       : `<div class="arch-viewfinder" id="aObjEl"><img src="${escapeHtml(vis.src)}" alt="${escapeHtml(item.title)}"></div>`;
+    applyTurntable();
 
     const totalPages = Math.max(1, Math.ceil(list.length / PER_PAGE));
     const slice = list.slice(thumbPage * PER_PAGE, (thumbPage + 1) * PER_PAGE);
@@ -189,9 +257,7 @@ export async function renderArchiveView(container, { param, query, navigate }) {
       ${totalPages > 1 ? `<button class="arch-page-btn" type="button" data-tp="1" aria-label="下一页">›</button>` : ''}
     `;
     thumbsBar.querySelectorAll('[data-id]').forEach(b => b.addEventListener('click', () => {
-      activeId = b.dataset.id;
-      playTick(820, 0.025);
-      renderActive(true);
+      activeId = b.dataset.id; playTick(820, 0.025); renderActive(true);
     }));
     thumbsBar.querySelectorAll('[data-tp]').forEach(b => b.addEventListener('click', () => {
       thumbPage = (thumbPage + Number(b.dataset.tp) + totalPages) % totalPages;
@@ -200,25 +266,55 @@ export async function renderArchiveView(container, { param, query, navigate }) {
     }));
   };
 
-  // Pointer parallax on stage
-  stage.addEventListener('pointermove', e => {
-    const el = container.querySelector('#aObjEl');
-    if (!el || store.settings.reducedMotion || store.parallax <= 0) return;
-    const r = stage.getBoundingClientRect();
-    const nx = ((e.clientX - r.left) / r.width - 0.5) * 2;
-    const ny = ((e.clientY - r.top) / r.height - 0.5) * 2;
-    const ry = nx * 16 * store.parallax;
-    const rx = -ny * 10 * store.parallax;
-    el.style.transform = `rotateY(${ry.toFixed(1)}deg) rotateX(${rx.toFixed(1)}deg) translate3d(${(nx * 10).toFixed(1)}px,${(ny * 7).toFixed(1)}px,0)`;
-    container.querySelector('#aAz').textContent = `${ry >= 0 ? '+' : ''}${String(Math.round(ry)).padStart(3, '0')}°`;
-    container.querySelector('#aEl').textContent = `${rx >= 0 ? '+' : ''}${String(Math.round(rx)).padStart(3, '0')}°`;
-  });
-  stage.addEventListener('pointerleave', () => {
-    const el = container.querySelector('#aObjEl');
-    if (el) el.style.transform = 'none';
-  });
+  // Drag-to-rotate turntable + hover parallax + inertia damping
+  const kickTurn = () => {
+    if (rafTurn || store.settings.reducedMotion || document.hidden) return;
+    rafTurn = requestAnimationFrame(stepTurn);
+  };
+  const stepTurn = () => {
+    rafTurn = 0;
+    if (!dragging) {
+      yaw += vyaw;
+      pitch += vpitch;
+      vyaw *= 0.9;
+      vpitch *= 0.9;
+      pitch = Math.max(-22, Math.min(22, pitch));
+      yaw = ((yaw + 180) % 360 + 360) % 360 - 180;
+    }
+    applyTurntable();
+    if (dragging || Math.abs(vyaw) > 0.06 || Math.abs(vpitch) > 0.06) kickTurn();
+  };
 
-  // Buttons
+  stage.addEventListener('pointerdown', e => {
+    if (store.settings.reducedMotion) return;
+    dragging = true; lastX = e.clientX; lastY = e.clientY; vyaw = 0; vpitch = 0;
+    try { stage.setPointerCapture?.(e.pointerId); } catch {}
+    kickTurn();
+  });
+  stage.addEventListener('pointermove', e => {
+    if (store.settings.reducedMotion || store.parallax <= 0) return;
+    if (dragging) {
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      vyaw = dx * 0.35; vpitch = -dy * 0.25;
+      yaw += vyaw;
+      pitch = Math.max(-22, Math.min(22, pitch + vpitch));
+      applyTurntable();
+    } else {
+      const r = stage.getBoundingClientRect();
+      const nx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+      const ny = ((e.clientY - r.top) / r.height - 0.5) * 2;
+      yaw = nx * 16 * store.parallax;
+      pitch = -ny * 10 * store.parallax;
+      applyTurntable();
+    }
+  });
+  const endDrag = () => { dragging = false; kickTurn(); };
+  stage.addEventListener('pointerup', endDrag);
+  stage.addEventListener('pointercancel', endDrag);
+
+  container.querySelector('#aBackHome').addEventListener('click', () => navigate('/home'));
+  container.querySelector('#aToSphere').addEventListener('click', () => navigate('/sphere'));
   container.querySelector('#aLocBtn').addEventListener('click', () => navigate('/route'));
   container.querySelector('#aFanBtn').addEventListener('click', () => {
     const { item } = getActiveItem(); if (!item) return;
@@ -232,8 +328,7 @@ export async function renderArchiveView(container, { param, query, navigate }) {
           <span class="fc-num">PAGE ${String(i + 1).padStart(2, '0')}</span>
           <img src="${escapeHtml(p.image)}" alt="第 ${i + 1} 页">
           <p>${escapeHtml(p.text || '（无文字说明）')}</p>
-        </div>
-      `).join('')}</div>`,
+        </div>`).join('')}</div>`,
     }).bodyEl.style.padding = '0';
   });
 
@@ -270,18 +365,13 @@ export async function renderArchiveView(container, { param, query, navigate }) {
     if (!ok) return;
     try {
       await deleteActivity(item.id);
-      all = store.activities;
-      activeId = '';
-      toast('活动已删除');
-      renderFilters();
-      renderActive(true);
-    } catch (err) {
-      toast(err.message || '删除失败');
-    }
+      all = store.activities; activeId = ''; toast('活动已删除');
+      renderFilters(); renderActive(true);
+    } catch (err) { toast(err.message || '删除失败'); }
   });
 
   const onKey = e => {
-    if (e.target.matches('input,textarea,select')) return;
+    if (e.target?.matches?.('input,textarea,select')) return;
     const { idx, list } = getActiveItem();
     if (!list.length) return;
     if (e.key === 'ArrowRight') { activeId = list[(idx + 1) % list.length].id; renderActive(true); }
@@ -292,5 +382,9 @@ export async function renderArchiveView(container, { param, query, navigate }) {
   renderFilters();
   renderActive(false);
 
-  return () => window.removeEventListener('keydown', onKey);
+  return () => {
+    cancelAnimationFrame(rafTurn);
+    cancelAnimationFrame(rafDissolve);
+    window.removeEventListener('keydown', onKey);
+  };
 }

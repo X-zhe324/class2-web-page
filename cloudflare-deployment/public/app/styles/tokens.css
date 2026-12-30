@@ -21,23 +21,30 @@
 }
 
 :root {
-  /* Core Palette Tokens */
-  --bg-light: #EFEFED;
-  --bg-light-2: #F6F6F4;
-  --ink: #16181B;
-  --ink-soft: rgba(22, 24, 27, 0.64);
-  --dark: #1C1F23;
-  --dark-2: #262A30;
-  --line: rgba(22, 24, 27, 0.14);
-  --line-dark: rgba(255, 255, 255, 0.14);
+  /* Core Endfield Blue Palette Tokens (low-saturation industrial grayscale + USTC blue + sakura dot) */
+  --bg-light: #EDF0F3;
+  --bg-light-2: #F5F7F9;
+  --ink: #14181F;
+  --ink-soft: rgba(20, 24, 31, 0.64);
+  --dark: #13171E;
+  --dark-2: #1D232D;
+  --line: rgba(38, 56, 78, 0.15);
+  --line-dark: rgba(186, 208, 232, 0.15);
+  --grid-dot: rgba(68, 92, 122, 0.14);
+  --grid-dot-dark: rgba(148, 178, 212, 0.11);
+  --contour-stroke: rgba(74, 102, 136, 0.15);
 
-  /* Accent & Poster Palettes */
-  --accent: #FFE500;
-  --accent-ink: #16181B;
-  --cyan: #4CC6DB;
-  --poster-red: #E5462B;
-  --poster-blue: #1E4FD6;
-  --paper: #F1EAD7;
+  /* Accent (USTC Blue) & Single Warm Micro-Accent (Sakura Pink) */
+  --accent: #1E6FEB;
+  --accent-bright: #2E9BFF;
+  --accent-ink: #FFFFFF;
+  --accent-soft: rgba(30, 111, 235, 0.12);
+  --cyan: #38BDF8;
+  --sakura: #F472B6;
+  --sakura-soft: rgba(244, 114, 182, 0.16);
+  --poster-blue: #1E6FEB;
+  --poster-slate: #334155;
+  --paper: #ECEFF3;
 
   /* Dynamic Tuning Variables (accessible via window.CS2_DEBUG) */
   --hud-opacity: 1;
@@ -60,11 +67,15 @@
   --max-w: 1680px;
 }
 
+[hidden] { display: none !important; }
+
 /* Optional dark theme for terminal/global inversion */
 :root[data-theme='dark'] {
-  --bg-light: #181B1F;
-  --bg-light-2: #22262C;
-  --ink: #F2F2EE;
-  --ink-soft: rgba(242, 242, 238, 0.66);
-  --line: rgba(255, 255, 255, 0.14);
+  --bg-light: #13171E;
+  --bg-light-2: #1D232D;
+  --ink: #E9EEF5;
+  --ink-soft: rgba(233, 238, 245, 0.66);
+  --line: rgba(186, 208, 232, 0.15);
+  --grid-dot: rgba(148, 178, 212, 0.1);
+  --contour-stroke: rgba(120, 160, 210, 0.13);
 }

@@ -41,29 +41,94 @@ export async function readJsonResponse(response, action = '请求') {
   }
 }
 
-/** Unified Bearer-authenticated fetch with custom HUD modal prompt */
+/** Dual-track auth fetch: sends HttpOnly session cookie (same-origin) + optional Bearer ADMIN_TOKEN */
 export async function authorizedFetch(url, options = {}) {
+  const sendWith = async (bearer) => fetch(url, {
+    credentials: 'same-origin',
+    ...options,
+    headers: {
+      ...(options.headers || {}),
+      ...(bearer ? { Authorization: `Bearer ${bearer}` } : {}),
+    },
+  });
+
   let token = getAdminToken();
-  if (!token) {
-    token = await promptAdminToken('请输入管理员密码以执行管理写入');
-    if (!token) throw new Error('已取消管理员验证');
+  // First attempt: works directly when user/admin already holds HttpOnly session cookie OR stored Bearer token
+  let response = await sendWith(token);
+  if (response.status !== 401) {
+    if (token) setAdminToken(token);
+    return response;
   }
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    const response = await fetch(url, {
-      ...options,
-      headers: { ...(options.headers || {}), Authorization: `Bearer ${token}` },
-    });
-    if (response.status !== 401) {
-      setAdminToken(token);
-      return response;
-    }
-    setAdminToken('');
-    if (attempt === 0) {
-      token = await promptAdminToken('管理员密码不正确，请重试', true);
-      if (!token) throw new Error('已取消管理员验证');
-    }
+
+  // Fallback to Bearer token prompt for legacy admin write compatibility
+  setAdminToken('');
+  token = await promptAdminToken('当前会话无写入权限，请输入管理员密码或先登录本人账号');
+  if (!token) throw new Error('已取消管理员验证');
+  response = await sendWith(token);
+  if (response.status !== 401) {
+    setAdminToken(token);
+    return response;
   }
+  setAdminToken('');
+  token = await promptAdminToken('管理员密码不正确，请重试', true);
+  if (!token) throw new Error('已取消管理员验证');
+  response = await sendWith(token);
+  if (response.status !== 401) {
+    setAdminToken(token);
+    return response;
+  }
+  setAdminToken('');
   throw new Error('管理员密码不正确');
+}
+
+/* ---------- Community Accounts & Admin APIs (aligned with main commit 84d4618) ---------- */
+async function authRequestJson(path, options = {}) {
+  const res = await fetch(path, {
+    credentials: 'same-origin',
+    cache: 'no-store',
+    ...options,
+    headers: {
+      ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+      ...(options.headers || {}),
+    },
+  });
+  let payload = {};
+  try { payload = await res.json(); } catch {}
+  if (!res.ok) {
+    const err = new Error(payload.error || `请求失败（${res.status}）`);
+    err.status = res.status;
+    err.code = payload.code;
+    throw err;
+  }
+  return payload;
+}
+
+export function fetchCurrentAccount() {
+  return authRequestJson('/api/auth/me');
+}
+export function loginAccount(identifier, password) {
+  return authRequestJson('/api/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ identifier, password }),
+  });
+}
+export function registerAccount(input) {
+  return authRequestJson('/api/auth/register', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+export function logoutAccount() {
+  return authRequestJson('/api/auth/logout', { method: 'POST', body: '{}' });
+}
+export function listAdminUsers(status = 'all') {
+  return authRequestJson(`/api/admin/users?status=${encodeURIComponent(status)}`);
+}
+export function updateAdminUser(userId, changes) {
+  return authRequestJson(`/api/admin/users/${encodeURIComponent(userId)}`, {
+    method: 'PATCH',
+    body: JSON.stringify(changes),
+  });
 }
 
 export async function fetchActivities(force = false) {

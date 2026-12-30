@@ -23,7 +23,9 @@
   .tb-brand-text strong { font-size: 12px; }
   .tb-nav { display: none; }
   .tb-clock { display: none; }
-  .tb-icon-btn { width: 32px; height: 32px; }
+  .tb-auth-btn { height: 30px; padding: 0 7px; font-size: 10.5px; }
+  .tb-user-btn { height: 30px; padding: 0 7px; font-size: 10.5px; max-width: 112px; overflow: hidden; text-overflow: ellipsis; }
+  .tb-icon-btn { width: 30px; height: 30px; }
 
   .guide-grid { grid-template-columns: 1fr; }
 
@@ -51,13 +53,19 @@
   }
   .nav-m-tile.active {
     background: var(--accent);
-    color: #16181B;
-    border-color: var(--accent);
+    color: #FFFFFF;
+    border-color: var(--accent-bright);
   }
   .nav-m-tile.active small {
-    color: #16181B;
-    opacity: 0.85;
+    color: #FFFFFF;
+    opacity: 0.88;
   }
+  .nav-sub-dock {
+    bottom: 16px;
+    gap: 5px;
+    max-width: 94vw;
+  }
+  .nav-sub-chip { padding: 5px 8px; font-size: 9.5px; }
   .nav-m-tile small {
     font-family: var(--font-mono);
     font-size: 9px;

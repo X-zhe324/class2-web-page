@@ -1,9 +1,11 @@
 import { CONFIG } from './config.js';
-import { store, applySettingsToDOM, saveSettings, emit, initCursorTrail } from './store.js';
+import { store, applySettingsToDOM, saveSettings, emit, initCursorTrail, setCurrentUser } from './store.js';
+import { fetchCurrentAccount } from './api.js';
 import { registerRoute, startRouter, navigate } from './router.js';
 import { mountTopbar, updateTopbarActive } from './ui/topbar.js';
 import { renderNavView } from './views/nav.js';
 import { renderHomeView } from './views/home.js';
+import { renderEntryView } from './views/entry.js';
 import { renderRouteView } from './views/route.js';
 import { renderSectionView } from './views/section.js';
 import { renderArchiveView } from './views/archive.js';
@@ -12,6 +14,8 @@ import { renderProfileView } from './views/profile.js';
 import { renderGalleryView } from './views/gallery.js';
 import { renderSphereView } from './views/sphere.js';
 import { renderTerminalView } from './views/terminal.js';
+import { renderAdminView } from './views/admin.js';
+import { createModuleStubView } from './views/module-stub.js';
 import { toast } from './ui/dialog.js';
 
 applySettingsToDOM();
@@ -20,6 +24,11 @@ mountTopbar(navigate);
 
 registerRoute('/nav', renderNavView);
 registerRoute('/home', renderHomeView);
+registerRoute('/entry', renderEntryView);
+registerRoute('/community', createModuleStubView('community'));
+registerRoute('/bulletin', createModuleStubView('bulletin'));
+registerRoute('/games', createModuleStubView('games'));
+registerRoute('/admin', renderAdminView);
 registerRoute('/route', renderRouteView);
 registerRoute('/section', renderSectionView);
 registerRoute('/archive', renderArchiveView);
@@ -28,6 +37,11 @@ registerRoute('/profile', renderProfileView);
 registerRoute('/gallery', renderGalleryView);
 registerRoute('/sphere', renderSphereView);
 registerRoute('/terminal', renderTerminalView);
+
+// Silent session check against /api/auth/me (HttpOnly cookie)
+fetchCurrentAccount()
+  .then(res => { if (res?.user) setCurrentUser(res.user); })
+  .catch(() => {});
 
 // Global F12 debug interface
 window.CS2_DEBUG = {
@@ -49,7 +63,7 @@ window.CS2_DEBUG = {
   help() {
     console.table([
       ['CS2_DEBUG.go(route)', '/home | /route | /section | /archive | /notes | /gallery | /sphere | /nav | /profile | /terminal'],
-      ['CS2_DEBUG.setAccent(hex)', '替换主强调黄'],
+      ['CS2_DEBUG.setAccent(hex)', '替换主强调蓝（默认 #1E6FEB）'],
       ['CS2_DEBUG.setSplitAngle(pct)', '调整活动档案斜切角度 (0..18)'],
       ['CS2_DEBUG.setReducedMotion(bool)', '切换减少动态效果'],
       ['CS2_DEBUG.setParticles(bool)', '开关粒子溶解'],
@@ -60,4 +74,4 @@ window.CS2_DEBUG = {
 };
 
 startRouter(parsed => updateTopbarActive(parsed.path));
-console.info('%c CS·2 V2 HUD %c F12 可调用 window.CS2_DEBUG.help()', 'background:#FFE500;color:#16181B;font-weight:700;padding:2px 6px', 'background:#1C1F23;color:#F3F3EE;padding:2px 6px');
+console.info('%c CS·2 ENDFIELD BLUE %c F12 可调用 window.CS2_DEBUG.help()', 'background:#1E6FEB;color:#FFFFFF;font-weight:700;padding:2px 6px', 'background:#13171E;color:#E9EEF5;padding:2px 6px');

@@ -61,8 +61,9 @@ const fontFiles = await walk(join(pub, 'fonts'));
 let fontBytes = 0;
 for (const f of fontFiles) fontBytes += (await stat(f)).size;
 
-// 5. Hard boundary checks: zero forbidden tokens & default privacy placeholder + unofficial notice
+// 5. Hard boundary checks: zero forbidden tokens, zero legacy yellow #FFE500 & default privacy placeholder
 const scanTargets = [join(pub, 'v2'), join(pub, 'app'), join(pub, 'assets', 'svg')];
+const LEGACY_YELLOW_RE = /#ffe500\b|255,\s*229,\s*0/i;
 for (const dir of scanTargets) {
   for (const f of await walk(dir)) {
     if (!/\.(html|js|css|svg|json)$/i.test(f)) continue;
@@ -70,6 +71,7 @@ for (const dir of scanTargets) {
     for (const bad of FORBIDDEN) {
       assert.equal(text.toLowerCase().includes(bad.toLowerCase()), false, `Forbidden reference "${bad}" found in ${f}`);
     }
+    assert.equal(LEGACY_YELLOW_RE.test(text), false, `Legacy yellow accent (#FFE500 / 255,229,0) found in ${f}`);
   }
 }
 

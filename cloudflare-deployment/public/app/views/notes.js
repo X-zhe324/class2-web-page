@@ -1,5 +1,5 @@
 import { fetchRoster, fetchClassmateStory, saveClassmateStory, deleteClassmateStory, compressImageFile } from '../api.js';
-import { store, subscribe, playTick } from '../store.js';
+import { store, subscribe, canEditMember, playTick } from '../store.js';
 import { openDialog, confirmDialog, toast, escapeHtml } from '../ui/dialog.js';
 import { POSTER_THEMES, buildPosterHTML } from '../ui/poster-templates.js';
 
@@ -38,7 +38,10 @@ export async function renderNotesView(container, { param, navigate }) {
     <section class="notes-view dot-grid" aria-label="同学手记">
       <div class="notes-layout">
         <div>
-          <div class="section-badge"><span class="ico">✦</span>同学手记</div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+            <button class="btn-outline btn-sm" type="button" id="nBackHome">← 返回总览</button>
+            <div class="section-badge"><span class="ico">✦</span>同学手记</div>
+          </div>
           <h1 class="notes-title" id="nTitle">同学 #01</h1>
           <div class="notes-meta">
             <span class="tag-num" id="nNum">01</span>
@@ -166,29 +169,32 @@ export async function renderNotesView(container, { param, navigate }) {
     let pages = Array.isArray(story.pages) ? [...story.pages] : [];
     let pageIdx = 0;
 
+    const editable = canEditMember(member.apiName);
     const wrap = document.createElement('div');
     const draw = () => {
       const p = pages[pageIdx];
       wrap.innerHTML = `
         <div style="background:var(--dark);color:#fff;padding:18px;min-height:240px;display:grid;place-items:center;position:relative;margin-bottom:14px">
-          ${p ? `<img src="${escapeHtml(p.image)}" alt="故事照片" style="max-height:280px;object-fit:contain">` : `<span class="mono" style="opacity:.6">暂无图文故事（点击下方「编辑图文卡」新增）</span>`}
+          ${p ? `<img src="${escapeHtml(p.image)}" alt="故事照片" style="max-height:280px;object-fit:contain">` : `<span class="mono" style="opacity:.6">暂无图文故事${editable ? '（点击下方「编辑图文卡」新增）' : ''}</span>`}
           ${pages.length > 1 ? `<div style="position:absolute;bottom:10px;right:12px" class="tag-num">${pageIdx + 1} / ${pages.length}</div>` : ''}
         </div>
         <p style="margin:0 0 14px;font-size:13.5px;line-height:1.8;white-space:pre-wrap">${escapeHtml(p?.text || story.profile?.signature || (member.isPlaceholder ? '当前处于隐私占位模式，未展示个人故事与真实照片。' : '还没有写下故事。'))}</p>
-        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center">
           <div style="display:flex;gap:6px">
             ${pages.length > 1 ? `<button class="btn-outline btn-sm" type="button" id="stPrev">‹ 上一页</button><button class="btn-outline btn-sm" type="button" id="stNext">下一页 ›</button>` : ''}
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn-accent btn-sm" type="button" id="stEdit">编辑图文卡</button>
-            <button class="btn-danger btn-sm" type="button" id="stDelete">删除整张故事卡</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            ${editable
+              ? `<button class="btn-accent btn-sm" type="button" id="stEdit">编辑图文卡</button>
+                 <button class="btn-danger btn-sm" type="button" id="stDelete">删除整张故事卡</button>`
+              : `<span class="mono" style="font-size:9.5px;color:var(--ink-soft)">只读查看（需本人或管理员权限编辑）</span>`}
           </div>
         </div>
       `;
       wrap.querySelector('#stPrev')?.addEventListener('click', () => { pageIdx = (pageIdx - 1 + pages.length) % pages.length; draw(); });
       wrap.querySelector('#stNext')?.addEventListener('click', () => { pageIdx = (pageIdx + 1) % pages.length; draw(); });
-      wrap.querySelector('#stEdit').addEventListener('click', () => openStoryEditor(member, pages, updated => { pages = updated; pageIdx = 0; draw(); }));
-      wrap.querySelector('#stDelete').addEventListener('click', async () => {
+      wrap.querySelector('#stEdit')?.addEventListener('click', () => openStoryEditor(member, pages, updated => { pages = updated; pageIdx = 0; draw(); }));
+      wrap.querySelector('#stDelete')?.addEventListener('click', async () => {
         const ok = await confirmDialog(`确定删除 ${member.displayName} 的整张同学故事卡吗？（同时调用后端 DELETE /api/classmates/:name）`, '删除同学故事卡');
         if (!ok) return;
         try {
@@ -248,13 +254,14 @@ export async function renderNotesView(container, { param, navigate }) {
     });
   };
 
+  container.querySelector('#nBackHome').addEventListener('click', () => navigate('/home'));
   container.querySelector('#nSearch').addEventListener('input', e => { searchQ = e.target.value.trim(); activeIdx = 0; renderDeck(); });
   container.querySelector('#nLoupeBtn').addEventListener('click', () => { const cur = getFiltered()[activeIdx]; if (cur) openLoupe(cur); });
   container.querySelector('#nStoryBtn').addEventListener('click', () => { const cur = getFiltered()[activeIdx]; if (cur) openStoryModal(cur); });
   container.querySelector('#nProfileBtn').addEventListener('click', () => { const cur = getFiltered()[activeIdx]; if (cur) navigate(`/profile/${encodeURIComponent(cur.apiName)}`); });
 
   const onKey = e => {
-    if (e.target.matches('input,textarea,select')) return;
+    if (e.target?.matches?.('input,textarea,select')) return;
     const list = getFiltered(); if (!list.length) return;
     if (e.key === 'ArrowRight') { activeIdx = (activeIdx + 1) % list.length; renderDeck(); }
     if (e.key === 'ArrowLeft') { activeIdx = (activeIdx - 1 + list.length) % list.length; renderDeck(); }

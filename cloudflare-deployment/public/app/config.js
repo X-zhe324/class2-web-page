@@ -4,12 +4,15 @@
  */
 export const CONFIG = {
   brand: 'CS·2',
-  brandTitle: 'CS·2 二班档案',
+  brandTitle: '二班共栖',
+  portalBrand: '二班共栖',
+  heroHeadline: '敬我们身上，那不可战胜的夏天',
+  heroTagline: '青春永不退场',
   brandSubtitle: '26级计科二班 · 相聚的时光',
   brandEn: 'USTC CS 2026 · CLASS 2',
   unofficialNotice: '非官方学生自建班级纪念站 · UNOFFICIAL STUDENT ARCHIVE',
   totalMembers: 59,
-  featuredSlotIndex: 58, // 0-based index for slot #59 yellow highlight
+  featuredSlotIndex: 58, // 0-based index for slot #59 sakura highlight
 
   // Default privacy boundary: set to 'real' only after explicit class approval.
   privacyMode: 'placeholder', // 'placeholder' | 'real'
@@ -27,7 +30,7 @@ export const CONFIG = {
       hero: '/assets/renders/hero-01-east.webp',
       hero2x: '/assets/renders/hero-01-east@2x.webp',
       still: '/assets/renders/still-east.webp',
-      mapPos: { left: '20%', top: '26%' },
+      mapPos: { left: '20%', top: '19%' },
       desc: '观测穹顶与高架连廊交汇之地，迎新与赛事的起点。',
     },
     {
@@ -39,7 +42,7 @@ export const CONFIG = {
       hero: '/assets/renders/hero-02-west.webp',
       hero2x: '/assets/renders/hero-02-west@2x.webp',
       still: '/assets/renders/still-west.webp',
-      mapPos: { left: '46%', top: '62%' },
+      mapPos: { left: '47%', top: '76%' },
       desc: '临水图书馆与跨湖弧桥，秋日散步与期末自习的日常坐标。',
     },
     {
@@ -51,7 +54,7 @@ export const CONFIG = {
       hero: '/assets/renders/hero-03-gaoxin.webp',
       hero2x: '/assets/renders/hero-03-gaoxin@2x.webp',
       still: '/assets/renders/still-gaoxin.webp',
-      mapPos: { left: '72%', top: '30%' },
+      mapPos: { left: '72%', top: '19%' },
       desc: '阶梯科研楼与双天线阵列，夜色与围炉长谈的新空间。',
     },
   ],
@@ -110,12 +113,20 @@ export const CONFIG = {
   ],
 
   navItems: [
-    { route: '/archive', label: '活动档案', short: 'ARCHIVE', en: '01 / ARCHIVE' },
-    { route: '/notes', label: '同学手记', short: 'NOTES', en: '02 / NOTES' },
-    { route: '/gallery', label: '影像记录', short: 'GALLERY', en: '03 / GALLERY' },
-    { route: '/profile', label: '班级档案', short: 'PROFILE', en: '04 / PROFILE' },
-    { route: '/terminal', label: '班级终端', short: 'TERMINAL', en: '05 / TERMINAL' },
-    { route: '/home', label: '返回首页', short: 'HOME', en: '06 / HOME' },
+    { route: '/home', label: '宇宙总览', short: 'OVERVIEW', en: '01 / OVERVIEW' },
+    { route: '/entry', label: '班级回忆', short: 'MEMORIES', en: '02 / MEMORIES' },
+    { route: '/community', label: '社区交流', short: 'COMMUNITY', en: '03 / COMMUNITY' },
+    { route: '/bulletin', label: '公告栏', short: 'BULLETIN', en: '04 / BULLETIN' },
+    { route: '/games', label: '小游戏', short: 'GAMES', en: '05 / GAMES' },
+    { route: '/terminal', label: '班级终端', short: 'TERMINAL', en: '06 / TERMINAL' },
+  ],
+  subNavItems: [
+    { route: '/archive', label: '活动档案', en: 'ARCHIVE' },
+    { route: '/notes', label: '同学手记', en: 'NOTES' },
+    { route: '/gallery', label: '影像记录', en: 'GALLERY' },
+    { route: '/profile', label: '班级档案', en: 'PROFILE' },
+    { route: '/sphere', label: '3D 照片球', en: 'SPHERE' },
+    { route: '/admin', label: '管理后台', en: 'ADMIN' },
   ],
 };
 

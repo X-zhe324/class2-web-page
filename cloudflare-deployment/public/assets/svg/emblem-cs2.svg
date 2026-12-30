@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" role="img" aria-label="CS·2 班徽">
-  <rect x="6" y="6" width="108" height="108" fill="#16181B"/>
-  <path d="M18 18H102V86L86 102H18V18Z" stroke="#FFE500" stroke-width="5"/>
-  <path d="M28 28H46V35H35V85H46V92H28V28Z" fill="#EFEFED"/>
-  <path d="M52 44H86V52H60V60H86V86H52V78H78V68H52V44Z" fill="#FFE500"/>
-  <rect x="78" y="28" width="14" height="10" fill="#FFE500"/>
-  <path d="M18 92L30 102H18V92Z" fill="#FFE500"/>
-  <circle cx="94" cy="94" r="3" fill="#EFEFED"/>
+  <rect x="6" y="6" width="108" height="108" fill="#13171E"/>
+  <path d="M18 18H102V86L86 102H18V18Z" stroke="#1E6FEB" stroke-width="5"/>
+  <path d="M28 28H46V35H35V85H46V92H28V28Z" fill="#EDF0F3"/>
+  <path d="M52 44H86V52H60V60H86V86H52V78H78V68H52V44Z" fill="#1E6FEB"/>
+  <rect x="78" y="28" width="14" height="10" fill="#2E9BFF"/>
+  <path d="M18 92L30 102H18V92Z" fill="#2E9BFF"/>
+  <circle cx="94" cy="94" r="3" fill="#F472B6"/>
 </svg>

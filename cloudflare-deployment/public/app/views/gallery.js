@@ -23,13 +23,15 @@ export async function renderGalleryView(container, { navigate }) {
       </div>
       <div class="gal-vignette"></div>
       <svg class="gal-hud-ring hud-layer" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <ellipse cx="720" cy="450" rx="520" ry="190" transform="rotate(-8 720 450)" fill="none" stroke="rgba(255,229,0,0.42)" stroke-width="1.5" stroke-dasharray="10 8"/>
-        <circle cx="720" cy="450" r="220" fill="none" stroke="rgba(255,255,255,0.22)"/>
-        <line x1="720" y1="418" x2="720" y2="482" stroke="#FFE500" stroke-width="1.2"/>
-        <line x1="688" y1="450" x2="752" y2="450" stroke="#FFE500" stroke-width="1.2"/>
+        <ellipse cx="720" cy="450" rx="520" ry="190" transform="rotate(-8 720 450)" fill="none" stroke="rgba(46,155,255,0.48)" stroke-width="1.5" stroke-dasharray="10 8"/>
+        <circle cx="720" cy="450" r="220" fill="none" stroke="rgba(186,208,232,0.28)"/>
+        <line x1="720" y1="418" x2="720" y2="482" stroke="#2E9BFF" stroke-width="1.2"/>
+        <line x1="688" y1="450" x2="752" y2="450" stroke="#2E9BFF" stroke-width="1.2"/>
+        <circle cx="1142" cy="368" r="4" fill="#F472B6"/>
       </svg>
 
-      <div class="gal-head">
+      <div class="gal-head" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <button class="btn-outline btn-sm btn-ghost-dark" type="button" id="gBackHome">← 返回总览</button>
         <div class="section-badge"><span class="ico">◉</span>影像记录</div>
       </div>
 
@@ -79,9 +81,9 @@ export async function renderGalleryView(container, { navigate }) {
           const mag = Math.hypot(gx, gy);
           const i = (y * W + x) * 4;
           const isEdge = mag > 26;
-          o[i] = isEdge ? 22 : 239;
-          o[i + 1] = isEdge ? 24 : 239;
-          o[i + 2] = isEdge ? 27 : 237;
+          o[i] = isEdge ? 30 : 237;
+          o[i + 1] = isEdge ? 111 : 240;
+          o[i + 2] = isEdge ? 235 : 243;
           o[i + 3] = 255;
         }
       }
@@ -119,6 +121,7 @@ export async function renderGalleryView(container, { navigate }) {
   thumbs.querySelectorAll('button').forEach(b => b.addEventListener('click', () => setIdx(Number(b.dataset.i))));
 
   container.querySelectorAll('[data-f]').forEach(b => b.addEventListener('click', () => { filter = b.dataset.f; applyFilter(); }));
+  container.querySelector('#gBackHome').addEventListener('click', () => navigate('/home'));
   container.querySelector('#gSphereBtn').addEventListener('click', () => navigate('/sphere'));
 
   // Shutter -> Polaroid Instant Print PNG download
@@ -163,7 +166,7 @@ export async function renderGalleryView(container, { navigate }) {
   });
 
   const onKey = e => {
-    if (e.target.matches('input,textarea,select')) return;
+    if (e.target?.matches?.('input,textarea,select')) return;
     if (e.key === 'ArrowRight') setIdx(idx + 1);
     if (e.key === 'ArrowLeft') setIdx(idx - 1);
   };

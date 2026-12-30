@@ -1,7 +1,7 @@
 import { CONFIG } from '../config.js';
 import { openDialog, confirmDialog, toast, escapeHtml } from '../ui/dialog.js';
 import { openGuideModal } from '../ui/guide-modal.js';
-import { playTick } from '../store.js';
+import { playTick, store } from '../store.js';
 
 const STORAGE_KEY = 'cs2_terminal_logs_v1';
 const MAX_LEN = 400;
@@ -17,24 +17,32 @@ function saveLogs(list) {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch {}
 }
 
-export function renderTerminalView(container) {
+export function renderTerminalView(container, { navigate }) {
   let logs = loadLogs();
   let tag = '随记'; // '随记' | '想法'
   let filterTag = 'all';
   let searchQ = '';
   let editingId = null;
+  let twTimer = 0;
 
   container.innerHTML = `
     <section class="terminal-view dot-grid" aria-label="班级终端">
       <aside class="term-left">
-        <div class="section-badge"><span class="ico">&gt;_</span>班级终端</div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:relative;z-index:3">
+          <button class="btn-outline btn-sm" type="button" id="tmBackHome">← 返回总览</button>
+          <div class="section-badge"><span class="ico">&gt;_</span>班级终端</div>
+        </div>
         <div class="term-giant-log" aria-hidden="true">LOG</div>
         <div class="term-printer-wrap">
           <img src="/assets/renders/terminal-printer.webp" srcset="/assets/renders/terminal-printer.webp 1x, /assets/renders/terminal-printer@2x.webp 2x" alt="CS·2 工业日志记录机">
+          <div id="tmSlipSlot" style="width:100%"></div>
         </div>
-        <div class="term-status-row">
-          <span class="term-led"><i></i>V1 LOCALSTORAGE · OFFLINE SAFE</span>
-          <button class="btn-outline btn-sm" type="button" id="tmGuideBtn">操作指南与设置 ↗</button>
+        <div>
+          <div class="term-typewriter" id="tmTypewriter" aria-live="off"></div>
+          <div class="term-status-row" style="margin-top:10px">
+            <span class="term-led"><i></i>V1 LOCALSTORAGE · OFFLINE SAFE</span>
+            <button class="btn-outline btn-sm" type="button" id="tmGuideBtn">操作指南与设置 ↗</button>
+          </div>
         </div>
       </aside>
 
@@ -102,7 +110,7 @@ export function renderTerminalView(container) {
     listEl.innerHTML = filtered.map(item => `
       <article class="term-entry" data-id="${escapeHtml(item.id)}">
         <div class="term-entry-top">
-          <span><span class="tag-num" style="${item.tag === '想法' ? 'background:#16181B;color:#FFE500' : ''}">${escapeHtml(item.tag)}</span> &nbsp;${escapeHtml(item.createdAt)}${item.publicDraft ? ' · <strong style="color:#0f766e">待公开</strong>' : ''}</span>
+          <span><span class="tag-num" style="${item.tag === '想法' ? 'background:#14181F;color:#2E9BFF' : ''}">${escapeHtml(item.tag)}</span> &nbsp;${escapeHtml(item.createdAt)}${item.publicDraft ? ' · <strong style="color:#1E6FEB">待公开</strong>' : ''}</span>
           <span class="mono" style="font-size:9px">${item.text.length} CHARS</span>
         </div>
         <p>${escapeHtml(item.text)}</p>
@@ -173,11 +181,35 @@ export function renderTerminalView(container) {
       toast('已写入本地随记');
     }
     saveLogs(logs);
+    const slipSlot = container.querySelector('#tmSlipSlot');
+    if (slipSlot) {
+      slipSlot.innerHTML = `<div class="term-slip"><strong>PRINT OK</strong> · [${escapeHtml(tag)}] ${escapeHtml(text.slice(0, 26))}${text.length > 26 ? '…' : ''}</div>`;
+    }
     input.value = '';
     updateCount();
     playTick(1080, 0.04);
     renderList();
   });
+
+  // Boot typewriter status line
+  const twEl = container.querySelector('#tmTypewriter');
+  const bootLine = `CS·2 TERMINAL // USTC-2026 ONLINE · ${logs.length} ENTRIES READY`;
+  if (store.settings.reducedMotion) {
+    twEl.textContent = bootLine;
+  } else {
+    let i = 0;
+    const stepTw = () => {
+      if (!twEl.isConnected) return;
+      twEl.textContent = bootLine.slice(0, i);
+      if (i < bootLine.length) {
+        i += 2;
+        twTimer = window.setTimeout(stepTw, 28);
+      }
+    };
+    stepTw();
+  }
+
+  container.querySelector('#tmBackHome').addEventListener('click', () => navigate('/home'));
 
   container.querySelector('#tmSearch').addEventListener('input', e => { searchQ = e.target.value.trim().toLowerCase(); renderList(); });
   container.querySelector('#tmFilter').addEventListener('change', e => { filterTag = e.target.value; renderList(); });
@@ -217,7 +249,7 @@ export function renderTerminalView(container) {
   container.querySelector('#tmPublicBtn').addEventListener('click', () => {
     const wrap = document.createElement('div');
     wrap.innerHTML = `
-      <div style="padding:10px 12px;margin-bottom:12px;background:#FFF9CC;border:1px solid #16181B;font-size:12px;line-height:1.65">
+      <div class="term-public-note">
         <strong>v1 本地模式说明：</strong>当前勾选仅保存在本地浏览器 <code>localStorage</code>。线上公开留言同步待协作者 <strong>X-zhe324</strong> 确认 D1 <code>messages</code> 表与 <code>/api/messages</code> 接口后开启。
       </div>
       ${logs.length
@@ -245,4 +277,5 @@ export function renderTerminalView(container) {
   });
 
   renderList();
+  return () => clearTimeout(twTimer);
 }

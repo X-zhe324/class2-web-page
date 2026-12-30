@@ -5,11 +5,11 @@
     "file2x": "hero-01-east@2x.webp",
     "w1": 1280,
     "h1": 720,
-    "bytes1x": 29594,
+    "bytes1x": 25904,
     "q1": 82,
-    "w2": 1344,
-    "h2": 756,
-    "bytes2x": 32686,
+    "w2": 1920,
+    "h2": 1080,
+    "bytes2x": 47468,
     "q2": 82
   },
   "hero-02-west": {
@@ -18,11 +18,11 @@
     "file2x": "hero-02-west@2x.webp",
     "w1": 1280,
     "h1": 720,
-    "bytes1x": 29722,
+    "bytes1x": 37908,
     "q1": 82,
-    "w2": 1344,
-    "h2": 756,
-    "bytes2x": 32462,
+    "w2": 1920,
+    "h2": 1080,
+    "bytes2x": 77566,
     "q2": 82
   },
   "hero-03-gaoxin": {
@@ -31,11 +31,11 @@
     "file2x": "hero-03-gaoxin@2x.webp",
     "w1": 1280,
     "h1": 720,
-    "bytes1x": 15276,
+    "bytes1x": 19762,
     "q1": 82,
     "w2": 1920,
     "h2": 1080,
-    "bytes2x": 26468,
+    "bytes2x": 33976,
     "q2": 82
   },
   "campus-route-map": {
@@ -44,11 +44,11 @@
     "file2x": "campus-route-map@2x.webp",
     "w1": 1280,
     "h1": 720,
-    "bytes1x": 14276,
+    "bytes1x": 15102,
     "q1": 82,
     "w2": 1920,
     "h2": 1080,
-    "bytes2x": 24590,
+    "bytes2x": 26490,
     "q2": 82
   },
   "terminal-printer": {
@@ -57,11 +57,11 @@
     "file2x": "terminal-printer@2x.webp",
     "w1": 800,
     "h1": 600,
-    "bytes1x": 13280,
+    "bytes1x": 13438,
     "q1": 82,
     "w2": 1280,
     "h2": 960,
-    "bytes2x": 24094,
+    "bytes2x": 24392,
     "q2": 82
   },
   "obj-welcome": {
@@ -70,11 +70,11 @@
     "file2x": "obj-welcome@2x.webp",
     "w1": 800,
     "h1": 600,
-    "bytes1x": 13622,
+    "bytes1x": 12728,
     "q1": 82,
     "w2": 1280,
     "h2": 960,
-    "bytes2x": 24794,
+    "bytes2x": 22728,
     "q2": 82
   },
   "obj-autumn": {
@@ -83,11 +83,11 @@
     "file2x": "obj-autumn@2x.webp",
     "w1": 800,
     "h1": 600,
-    "bytes1x": 6240,
+    "bytes1x": 5622,
     "q1": 82,
     "w2": 1280,
     "h2": 960,
-    "bytes2x": 11492,
+    "bytes2x": 10218,
     "q2": 82
   },
   "obj-basketball": {
@@ -96,11 +96,11 @@
     "file2x": "obj-basketball@2x.webp",
     "w1": 800,
     "h1": 600,
-    "bytes1x": 15026,
+    "bytes1x": 13656,
     "q1": 82,
     "w2": 1280,
     "h2": 960,
-    "bytes2x": 28432,
+    "bytes2x": 26056,
     "q2": 82
   },
   "obj-winter": {
@@ -109,11 +109,11 @@
     "file2x": "obj-winter@2x.webp",
     "w1": 800,
     "h1": 600,
-    "bytes1x": 8262,
+    "bytes1x": 7942,
     "q1": 82,
     "w2": 1280,
     "h2": 960,
-    "bytes2x": 14808,
+    "bytes2x": 14282,
     "q2": 82
   },
   "obj-study": {
@@ -122,11 +122,11 @@
     "file2x": "obj-study@2x.webp",
     "w1": 800,
     "h1": 600,
-    "bytes1x": 9716,
+    "bytes1x": 8178,
     "q1": 82,
     "w2": 1280,
     "h2": 960,
-    "bytes2x": 18038,
+    "bytes2x": 15538,
     "q2": 82
   },
   "obj-books": {
@@ -135,11 +135,11 @@
     "file2x": "obj-books@2x.webp",
     "w1": 800,
     "h1": 600,
-    "bytes1x": 11724,
+    "bytes1x": 10950,
     "q1": 82,
     "w2": 1280,
     "h2": 960,
-    "bytes2x": 21854,
+    "bytes2x": 19978,
     "q2": 82
   },
   "obj-campus": {
@@ -148,11 +148,11 @@
     "file2x": "obj-campus@2x.webp",
     "w1": 800,
     "h1": 600,
-    "bytes1x": 18448,
+    "bytes1x": 17998,
     "q1": 82,
     "w2": 1280,
     "h2": 960,
-    "bytes2x": 36532,
+    "bytes2x": 35256,
     "q2": 82
   },
   "obj-friends": {
@@ -161,11 +161,11 @@
     "file2x": "obj-friends@2x.webp",
     "w1": 800,
     "h1": 600,
-    "bytes1x": 7694,
+    "bytes1x": 6666,
     "q1": 82,
     "w2": 1280,
     "h2": 960,
-    "bytes2x": 14006,
+    "bytes2x": 12242,
     "q2": 82
   },
   "obj-garden": {
@@ -174,11 +174,11 @@
     "file2x": "obj-garden@2x.webp",
     "w1": 800,
     "h1": 600,
-    "bytes1x": 11142,
+    "bytes1x": 10460,
     "q1": 82,
     "w2": 1280,
     "h2": 960,
-    "bytes2x": 21336,
+    "bytes2x": 19814,
     "q2": 82
   },
   "obj-lights": {
@@ -187,11 +187,11 @@
     "file2x": "obj-lights@2x.webp",
     "w1": 800,
     "h1": 600,
-    "bytes1x": 10254,
+    "bytes1x": 10128,
     "q1": 82,
     "w2": 1280,
     "h2": 960,
-    "bytes2x": 18666,
+    "bytes2x": 18376,
     "q2": 82
   },
   "badge-art": {
@@ -200,11 +200,11 @@
     "file2x": "badge-art@2x.webp",
     "w1": 800,
     "h1": 1066,
-    "bytes1x": 32034,
+    "bytes1x": 36070,
     "q1": 82,
     "w2": 900,
     "h2": 1200,
-    "bytes2x": 38324,
+    "bytes2x": 41286,
     "q2": 82
   },
   "still-east": {
@@ -213,11 +213,11 @@
     "file2x": "still-east@2x.webp",
     "w1": 1280,
     "h1": 720,
-    "bytes1x": 21786,
+    "bytes1x": 20614,
     "q1": 82,
     "w2": 1920,
     "h2": 1080,
-    "bytes2x": 38912,
+    "bytes2x": 37670,
     "q2": 82
   },
   "still-west": {
@@ -226,11 +226,11 @@
     "file2x": "still-west@2x.webp",
     "w1": 1280,
     "h1": 720,
-    "bytes1x": 23374,
+    "bytes1x": 26268,
     "q1": 82,
     "w2": 1920,
     "h2": 1080,
-    "bytes2x": 40696,
+    "bytes2x": 51496,
     "q2": 82
   },
   "still-gaoxin": {
@@ -239,11 +239,11 @@
     "file2x": "still-gaoxin@2x.webp",
     "w1": 1280,
     "h1": 720,
-    "bytes1x": 14814,
+    "bytes1x": 14738,
     "q1": 82,
     "w2": 1920,
     "h2": 1080,
-    "bytes2x": 25314,
+    "bytes2x": 25442,
     "q2": 82
   }
 }
