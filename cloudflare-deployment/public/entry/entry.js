@@ -57,9 +57,39 @@
   let activePages = [];
   let activeProfile = {};
   let activePageIndex = 0;
+  let currentUser = null;
   let reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+  function canEditActiveCard() {
+    return Boolean(currentUser && (currentUser.role === "admin" || currentUser.displayName === activeName));
+  }
+
+  function updateOwnershipControls() {
+    const canEdit = canEditActiveCard();
+    document.getElementById("personEditButton").hidden = !canEdit;
+    document.getElementById("personProfileEdit").hidden = !canEdit;
+    document.getElementById("personProfileDelete").hidden = !canEdit;
+  }
+
+  async function refreshCurrentUser() {
+    try {
+      const response = await fetch("/api/auth/me", { cache: "no-store" });
+      if (!response.ok) {
+        currentUser = null;
+      } else {
+        const result = await readJsonResponse(response, "读取登录状态");
+        currentUser = result.user || null;
+      }
+    } catch {
+      currentUser = null;
+    }
+    updateOwnershipControls();
+  }
+
   async function authorizedFetch(url, options = {}) {
+    if (canEditActiveCard()) {
+      return fetch(url, { ...options, credentials: "same-origin" });
+    }
     let token = sessionStorage.getItem("classMemoryCloudflareAdminToken");
     if (!token) token = window.prompt("请输入管理员密码以编辑同学故事");
     if (!token) throw new Error("已取消管理员验证");
@@ -213,6 +243,7 @@
     activeName = name;
     activePages = [];
     activePageIndex = 0;
+    updateOwnershipControls();
     personTitle.textContent = name;
     document.getElementById("personCardStatus").textContent = "正在读取故事卡…";
     entryPage.classList.add("person-story-open");
@@ -282,6 +313,7 @@
 
   function openProfile() {
     renderProfile();
+    updateOwnershipControls();
     profileModal.classList.add("open");
     profileModal.setAttribute("aria-hidden", "false");
     document.getElementById("personProfileClose").focus({ preventScroll: true });
@@ -594,6 +626,7 @@
     if (namesRequest) return namesRequest;
     namesRequest = (async () => {
     try {
+      await refreshCurrentUser();
       const response = await fetch("/entry/names.json", { cache: "no-store" });
       if (!response.ok) throw new Error(`names.json returned ${response.status}`);
       const list = await readJsonResponse(response, "读取姓名弹幕");

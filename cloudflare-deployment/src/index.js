@@ -1,3 +1,7 @@
+import { handleAuthRequest } from './modules/auth.js';
+import { handleAdminRequest } from './modules/admin.js';
+import { requireRole, requireSession } from './modules/security.js';
+
 const MAX_IMAGE_BYTES = 12 * 1024 * 1024;
 const IMAGE_TYPE = /^image\/(jpeg|png|webp|gif|avif)$/i;
 
@@ -6,10 +10,15 @@ export default {
     const url = new URL(request.url);
 
     try {
+      const authResponse = await handleAuthRequest(request, env);
+      if (authResponse) return authResponse;
+      const adminResponse = await handleAdminRequest(request, env);
+      if (adminResponse) return adminResponse;
+
       if (url.pathname === '/api/activities') {
         if (request.method === 'GET') return listActivities(env);
         if (request.method === 'POST') {
-          requireAdmin(request, env);
+          await requireAdmin(request, env);
           return createActivity(request, env);
         }
       }
@@ -18,11 +27,11 @@ export default {
         const id = decodeURIComponent(url.pathname.slice('/api/activities/'.length));
         if (!id || id.includes('/')) return json({ error: '活动不存在' }, 404);
         if (request.method === 'PUT') {
-          requireAdmin(request, env);
+          await requireAdmin(request, env);
           return updateActivity(request, env, id);
         }
         if (request.method === 'DELETE') {
-          requireAdmin(request, env);
+          await requireAdmin(request, env);
           return deleteActivity(env, id);
         }
       }
@@ -39,19 +48,19 @@ export default {
         if (!name || name.includes('/') || name.length > 40) return json({ error: '姓名格式不正确' }, 400);
         if (request.method === 'GET' && !isProfileRoute) return getClassmateStory(env, name);
         if (request.method === 'PUT' && isProfileRoute) {
-          requireAdmin(request, env);
+          await requireClassmateEditor(request, env, name);
           return saveClassmateProfile(request, env, name);
         }
         if (request.method === 'DELETE' && isProfileRoute) {
-          requireAdmin(request, env);
+          await requireClassmateEditor(request, env, name);
           return deleteClassmateProfile(env, name);
         }
         if (request.method === 'PUT' && !isProfileRoute) {
-          requireAdmin(request, env);
+          await requireClassmateEditor(request, env, name);
           return saveClassmateStory(request, env, name);
         }
         if (request.method === 'DELETE') {
-          requireAdmin(request, env);
+          await requireClassmateEditor(request, env, name);
           return deleteClassmateStory(env, name);
         }
       }
@@ -76,11 +85,22 @@ function json(value, status = 200) {
   });
 }
 
-function requireAdmin(request, env) {
+async function requireAdmin(request, env) {
+  const authorization = request.headers.get('Authorization') || '';
+  if (env.ADMIN_TOKEN && authorization === `Bearer ${env.ADMIN_TOKEN}`) return;
   if (!env.ADMIN_TOKEN) throw json({ error: '管理员密码尚未配置' }, 503);
-  if (request.headers.get('Authorization') !== `Bearer ${env.ADMIN_TOKEN}`) {
-    throw json({ error: '管理员密码不正确' }, 401);
-  }
+  const access = await requireRole(request, env, 'admin');
+  if (access.response) throw access.response;
+}
+
+async function requireClassmateEditor(request, env, name) {
+  const authorization = request.headers.get('Authorization') || '';
+  if (env.ADMIN_TOKEN && authorization === `Bearer ${env.ADMIN_TOKEN}`) return;
+
+  const user = await requireSession(request, env);
+  if (!user) throw json({ error: '请先登录后编辑同学故事。' }, 401);
+  if (user.role === 'admin' || user.displayName === name) return;
+  throw json({ error: '只能编辑与已登录账号姓名匹配的同学卡片。' }, 403);
 }
 
 async function listActivities(env) {

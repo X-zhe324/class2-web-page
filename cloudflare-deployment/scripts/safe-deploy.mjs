@@ -100,6 +100,11 @@ const exportResult = spawnSync(process.execPath, [
 if (exportResult.status !== 0) throw new Error(`D1 backup failed with exit code ${exportResult.status}`);
 
 console.log(`Pre-deploy backup created at ${backupDir}`);
+const migrationResult = spawnSync(process.execPath, [
+  wrangler, 'd1', 'migrations', 'apply', 'class-memory-2026cs2', '--remote', '--force',
+], { cwd: root, stdio: 'inherit', windowsHide: true });
+if (migrationResult.status !== 0) throw new Error(`Remote D1 migration failed with exit code ${migrationResult.status}`);
+const usersBeforeDeploy = Number(d1Query('SELECT COUNT(*) AS count FROM users')[0]?.count || 0);
 const deployResult = spawnSync(process.execPath, [wrangler, 'deploy'], {
   cwd: root,
   stdio: 'inherit',
@@ -129,6 +134,10 @@ try {
 if (JSON.stringify(afterClassmates) !== JSON.stringify(classmates)) {
   throw new Error('Deployment changed D1 classmate profiles. Use the pre-deploy backup to restore data.');
 }
+const usersAfterDeploy = Number(d1Query('SELECT COUNT(*) AS count FROM users')[0]?.count || 0);
+if (usersAfterDeploy !== usersBeforeDeploy) {
+  throw new Error(`Deployment changed the account count from ${usersBeforeDeploy} to ${usersAfterDeploy}. Review the D1 backup at ${backupDir}.`);
+}
 const adminProbe = await fetch(`${base}/api/activities`, { method: 'POST' });
 if (adminProbe.status !== 401) {
   const detail = await adminProbe.text();
@@ -151,4 +160,4 @@ for (const [url, expectedHash] of mediaHashes) {
   }
 }
 
-console.log(`Safe deploy verified ${activities.length} activities, ${classmates.length} classmate profiles, and ${mediaHashes.size} uploaded images.`);
+console.log(`Safe deploy verified ${activities.length} activities, ${classmates.length} classmate profiles, ${usersAfterDeploy} accounts, and ${mediaHashes.size} uploaded images.`);

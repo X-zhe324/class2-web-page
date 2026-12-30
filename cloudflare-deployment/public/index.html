@@ -3,89 +3,150 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>启程 · 班级回忆</title>
-  <link rel="stylesheet" href="/entry/entry.css">
-<link rel="icon" href="/favicon_io/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon_io/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="/favicon_io/favicon-16x16.png"><link rel="apple-touch-icon" href="/favicon_io/apple-touch-icon.png"><link rel="manifest" href="/favicon_io/site.webmanifest"></head>
-<body>
-  <main class="entry-page" id="entryPage">
-    <div class="entry-backdrop" id="entryBackdrop">
-      <div class="glow glow-top" aria-hidden="true"></div>
-      <div class="glow glow-bottom" aria-hidden="true"></div>
-      <div class="name-marquee" id="nameMarquee" aria-label="点击姓名查看同学故事"></div>
-      <section class="hero" aria-label="班级回忆启程页">
-        <div class="emblem-wrap">
-          <img class="emblem" src="/entry/school-emblem.png" alt="学校徽标与人物插画">
-        </div>
-        <p class="kicker">二班 · 相聚的时光</p>
-        <h1>让每一次相聚<br><em>更有力量</em></h1>
-        <a class="start-button" href="/sphere/" aria-label="启程">启程</a>
-        <p class="hint">从一张照片，走进我们的故事</p>
-      </section>
-    </div>
+  <meta name="theme-color" content="#080f1c">
+  <meta name="description" content="2026 中科大计科二班的共同空间，收藏回忆、认识彼此、继续写下新的故事。">
+  <title>敬我们身上 那不可战胜的夏天 · 二班共栖</title>
+  <link rel="stylesheet" href="/portal/portal.css">
+  <link rel="icon" href="/favicon_io/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon_io/favicon-32x32.png">
+  <link rel="apple-touch-icon" href="/favicon_io/apple-touch-icon.png">
+</head>
+<body class="portal-body">
+  <div class="portal-layout">
+    <aside class="sidebar" aria-label="站点目录">
+      <a class="brand-lockup" href="/" aria-label="二班共栖，回到主页">
+        <span class="brand-seal"><span>二</span><i>班</i></span>
+        <span class="brand-words"><strong>二班共栖</strong><small>USTC · CS CLASS 02</small></span>
+      </a>
 
-    <section class="person-modal" id="personModal" aria-hidden="true">
-      <article class="person-detail-card" role="dialog" aria-modal="true" aria-labelledby="personCardTitle">
-        <button class="person-close" id="personClose" type="button" aria-label="关闭">×</button>
-        <div class="person-image-wrap">
-          <img id="personImage" src="/scenes/welcome.svg" alt="同学故事照片">
-          <button class="person-arrow person-prev" id="personPrev" type="button" aria-label="上一页">‹</button>
-          <button class="person-arrow person-next" id="personNext" type="button" aria-label="下一页">›</button>
-          <span class="person-page-count" id="personPageCount"></span>
+      <div class="sidebar-rule"><span>共同空间</span><span>01 / 05</span></div>
+      <nav class="main-nav">
+        <a class="nav-link is-current" href="/" aria-label="总览" aria-current="page"><span class="nav-index" data-mobile-icon="⌂">01</span><span>总览</span><span class="nav-mark">↗</span></a>
+        <a class="nav-link" href="/entry/" aria-label="班级回忆"><span class="nav-index" data-mobile-icon="◎">02</span><span>班级回忆</span><span class="nav-mark">↗</span></a>
+        <a class="nav-link" href="/community/" aria-label="社区交流"><span class="nav-index" data-mobile-icon="✳">03</span><span>社区交流</span><span class="nav-mark">↗</span></a>
+        <a class="nav-link" href="/bulletin/" aria-label="公告栏"><span class="nav-index" data-mobile-icon="▤">04</span><span>公告栏</span><span class="nav-mark">↗</span></a>
+        <a class="nav-link" href="/games/" aria-label="小游戏"><span class="nav-index" data-mobile-icon="✺">05</span><span>小游戏</span><span class="nav-mark">↗</span></a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <a class="entry-link" href="/entry/" aria-label="打开班级回忆启程首页"><span class="entry-spark">◎</span><span><small>班级回忆</small><strong>启程首页</strong></span><span class="entry-arrow">↗</span></a>
+        <div class="sidebar-foot"><span class="status-dot"></span>给二班的每一个人</div>
+      </div>
+    </aside>
+
+    <main class="portal-main">
+      <header class="topbar">
+        <div class="crumb"><span>二班共栖</span><b>/</b><strong>班级总站</strong></div>
+        <div class="account-actions" id="accountActions">
+          <button class="top-login" id="loginOpen" type="button">登录</button>
+          <button class="top-join" id="registerOpen" type="button">加入班级社区 <span>↗</span></button>
+          <a class="top-admin" href="/admin/">管理后台</a>
         </div>
-        <div class="person-copy">
-          <p class="person-eyebrow">二班 · 同学故事</p>
-          <h2 id="personCardTitle"></h2>
-          <p id="personCardText"></p>
-          <div class="person-card-actions">
-            <button class="person-edit-button" id="personEditButton" type="button">编辑图文卡</button>
-            <button class="person-edit-button" id="personDetailsButton" type="button">了解详情</button>
+        <div class="signed-in" id="signedInActions" hidden>
+          <a class="signed-name" id="signedName" href="/admin/"></a>
+          <button class="top-login" id="logoutButton" type="button">退出</button>
+        </div>
+      </header>
+
+      <div class="page-content">
+        <section class="hero-panel" aria-labelledby="heroTitle">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="eyebrow-line"></span>2026 · 中国科学技术大学 · 计算机科学与技术</p>
+            <h1 id="heroTitle">敬我们身上<br><em>那不可战胜的夏天</em></h1>
+            <p class="hero-motto">青春永不退场 <span>✳</span></p>
+            <p class="hero-description">把青春写进代码，把相聚存进记忆。这里属于二班，也留给每一个仍在奔跑的我们。</p>
+            <div class="hero-actions">
+              <a class="button-light" href="/entry/">走进班级回忆 <span>↗</span></a>
+              <button class="button-quiet" type="button" data-open-register>认识新朋友 <span>→</span></button>
+            </div>
+            <div class="hero-caption"><span>班级共同空间</span><span class="caption-dash"></span><span>从这里开始</span></div>
           </div>
-          <p class="person-status" id="personCardStatus" aria-live="polite"></p>
+          <div class="hero-art" aria-label="校园记忆与人工智能网络视觉">
+            <canvas class="neural-canvas" id="neuralCanvas" aria-hidden="true"></canvas>
+            <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+            <div class="year-stamp"><img src="/entry/school-emblem.png" alt="中国科学技术大学主题徽章"><span>CLASS NODE</span><strong>CS<br>02</strong><small>USTC · 2026</small></div>
+            <figure class="polaroid polaroid-main"><img src="/scenes/campus.svg" alt="校园插画"><figcaption><span>校园记忆</span><b>NODE 01</b></figcaption></figure>
+            <figure class="polaroid polaroid-top"><img src="/scenes/friends.svg" alt="同学相聚插画"><figcaption><span>同频共振</span><b>NODE 02</b></figcaption></figure>
+            <figure class="polaroid polaroid-small"><img src="/scenes/books.svg" alt="一起学习插画"><figcaption><span>灵感连接</span><b>NODE 03</b></figcaption></figure>
+            <span class="art-note note-top"><i class="terminal-dot"></i> while (青春) {<br>&nbsp;&nbsp; keepGoing();<br>}</span>
+            <span class="art-note note-bottom">青春永不<br>退场。</span>
+            <span class="art-sun"></span>
+          </div>
+          <div class="hero-index"><span>01</span><span class="hero-index-line"></span><span>05</span></div>
+        </section>
+
+        <section class="spaces-section" aria-labelledby="spacesTitle">
+          <div class="section-heading">
+            <div><p class="section-kicker">FIND YOUR WAY</p><h2 id="spacesTitle">今天想去哪里？</h2></div>
+            <p class="section-aside">回忆、消息与一点小乐趣，<br>都从这里出发。</p>
+          </div>
+          <div class="space-grid">
+            <a class="space-card space-memory" href="/entry/">
+              <span class="space-number">01 / MEMORY NODE</span><span class="space-icon icon-memory" aria-hidden="true">◉</span>
+              <h3>班级回忆</h3><p>沿着一张张照片，重新走过我们的相聚时刻。</p>
+              <span class="space-link">打开回忆 <b>↗</b></span><span class="space-decoration memory-orbit"></span>
+            </a>
+            <a class="space-card space-community" href="/community/">
+              <span class="space-number">02 / COMMUNITY</span><span class="space-icon icon-community" aria-hidden="true">✳</span>
+              <h3>社区交流</h3><p>好友、私聊和群组，让联系不止停留在通讯录。</p>
+              <span class="space-link">进入社区 <b>↗</b></span><span class="space-decoration community-lines">↗<br>↘</span>
+            </a>
+            <a class="space-card space-bulletin" href="/bulletin/">
+              <span class="space-number">03 / NOTICEBOARD</span><span class="space-icon icon-bulletin" aria-hidden="true">▤</span>
+              <h3>公告栏</h3><p>把班级通知、活动安排和重要消息放在一起。</p>
+              <span class="space-link">查看公告 <b>↗</b></span><span class="space-decoration bulletin-stamp">班<br>讯</span>
+            </a>
+            <a class="space-card space-games" href="/games/">
+              <span class="space-number">04 / PLAYGROUND</span><span class="space-icon icon-games" aria-hidden="true">✺</span>
+              <h3>小游戏</h3><p>留一点轻松的空隙，来一场班级限定的小挑战。</p>
+              <span class="space-link">去玩一会 <b>↗</b></span><span class="space-decoration game-dice">✳</span>
+            </a>
+          </div>
+        </section>
+
+        <section class="join-band" aria-label="加入班级社区">
+          <div class="join-mark" aria-hidden="true">二<br>班</div>
+          <div class="join-copy"><p>属于我们的空间，正在慢慢长大</p><h2>下一段故事，等你来写。</h2></div>
+          <div class="join-side"><p>创建账号后，管理员会核验班级身份。<br>通过后即可加入后续社区功能。</p><button type="button" data-open-register>创建我的账号 <span>↗</span></button></div>
+        </section>
+        <footer class="page-footer"><span>© 2026 · 计算机科学与技术二班</span><span>把相聚留在这里 <i>✳</i></span><a href="/entry/">进入班级回忆 ↗</a></footer>
+      </div>
+    </main>
+  </div>
+
+  <div class="dialog-backdrop" id="accountDialog" hidden>
+    <section class="account-dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+      <button class="dialog-close" id="dialogClose" type="button" aria-label="关闭">×</button>
+      <div class="dialog-aside"><div class="dialog-emblem">二<i>班</i></div><p>CLASS<br>COMMUNITY</p><span>二班共栖 · 2026</span></div>
+      <div class="dialog-content">
+        <div class="dialog-tabs" role="tablist" aria-label="账号操作"><button class="dialog-tab is-active" id="tabLogin" type="button" role="tab" aria-selected="true">登录</button><button class="dialog-tab" id="tabRegister" type="button" role="tab" aria-selected="false">创建账号</button></div>
+        <div id="loginPane" role="tabpanel" aria-labelledby="tabLogin">
+          <p class="dialog-kicker">WELCOME BACK</p><h2 id="dialogTitle">好久不见。</h2><p class="dialog-intro">登录后，继续我们的班级故事。</p>
+          <form id="loginForm" class="account-form">
+            <label>用户名、手机号或邮箱<input name="identifier" autocomplete="username" required maxlength="254" placeholder="输入你的账号"></label>
+            <label>密码<input name="password" type="password" autocomplete="current-password" required maxlength="128" placeholder="输入密码"></label>
+            <button class="form-submit" type="submit">登录班级社区 <span>↗</span></button>
+            <p class="form-message" id="loginMessage" aria-live="polite"></p>
+          </form>
+          <p class="form-footnote">还没有账号？<button type="button" data-switch-register>现在申请加入</button></p>
         </div>
-      </article>
-    </section>
-
-    <section class="person-modal person-profile-modal" id="personProfileModal" aria-hidden="true">
-      <article class="person-profile-card" role="dialog" aria-modal="true" aria-labelledby="personProfileTitle">
-        <button class="person-close" id="personProfileClose" type="button" aria-label="关闭个人介绍">×</button>
-        <p class="person-eyebrow">二班 · 个人介绍</p>
-        <h2 id="personProfileTitle">了解TA背后的故事</h2>
-        <h3 class="person-profile-name" id="personProfileName"></h3>
-        <dl class="person-profile-fields" id="personProfileFields"></dl>
-        <div class="person-profile-actions">
-          <button class="person-edit-button" id="personProfileEdit" type="button">编辑个人介绍</button>
-          <button class="person-delete-profile-button" id="personProfileDelete" type="button">删除个人介绍卡</button>
+        <div id="registerPane" role="tabpanel" aria-labelledby="tabRegister" hidden>
+          <p class="dialog-kicker">MAKE YOUR ACCOUNT</p><h2 id="registerTitle">留个名字，<br>我们就能找到你。</h2><p class="dialog-intro">真实姓名需与启程页名单一致，账号通过管理员核验后即可使用。</p>
+          <form id="registerForm" class="account-form register-form">
+            <div class="form-row"><label>真实姓名<input name="displayName" autocomplete="name" required minlength="2" maxlength="40" placeholder="请与“启程”页名单完全一致"></label><label>用户名<input name="username" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_.-]{3,24}" placeholder="3–24 位英文、数字"></label></div>
+            <div class="form-row"><label>手机号<input name="phone" type="tel" autocomplete="tel" required maxlength="24" placeholder="用于账号联系与后续通知"></label><label>邮箱<input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="name@example.com"></label></div>
+            <div class="form-row"><label>设置密码<input name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="128" placeholder="至少 10 位，含字母和数字"></label><label>再次输入密码<input name="passwordConfirm" type="password" autocomplete="new-password" required minlength="10" maxlength="128" placeholder="再确认一次"></label></div>
+            <label class="check-row"><input name="dataConsent" type="checkbox" required><span>我同意为班级社区账号保存上述资料，管理员可用于身份核验与账号管理。</span></label>
+            <label class="check-row optional-consent"><input name="notificationOptIn" type="checkbox"><span>我愿意在后续推送功能上线后，通过已填写的手机号或邮箱接收班级通知。</span></label>
+            <p class="privacy-note">目前不会发送短信或邮件。联系方式尚未验证，推送功能也尚未启用。</p>
+            <button class="form-submit" type="submit">提交注册申请 <span>↗</span></button>
+            <p class="form-message" id="registerMessage" aria-live="polite"></p>
+          </form>
+          <p class="form-footnote">已经有账号？<button type="button" data-switch-login>返回登录</button></p>
         </div>
-        <p class="person-editor-status" id="personProfileStatus" aria-live="polite"></p>
-      </article>
+      </div>
     </section>
-
-    <section class="person-modal person-editor-modal person-profile-editor-modal" id="personProfileEditorModal" aria-hidden="true">
-      <form class="person-editor-card person-profile-editor-card" id="personProfileForm" role="dialog" aria-modal="true" aria-labelledby="personProfileEditorTitle">
-        <button class="person-close" id="personProfileEditorClose" type="button" aria-label="关闭编辑器">×</button>
-        <p class="person-eyebrow">二班 · 同学故事编辑</p>
-        <h2 id="personProfileEditorTitle">编辑个人介绍</h2>
-        <p class="person-editor-name" id="personProfileEditorName"></p>
-        <div class="person-profile-inputs" id="personProfileInputs"></div>
-        <button class="person-save-button" id="personProfileSaveButton" type="submit">保存个人介绍</button>
-        <p class="person-editor-status" id="personProfileEditorStatus" aria-live="polite"></p>
-      </form>
-    </section>
-
-    <section class="person-modal person-editor-modal" id="personEditorModal" aria-hidden="true">
-      <form class="person-editor-card" id="personEditorForm" role="dialog" aria-modal="true" aria-labelledby="personEditorTitle">
-        <button class="person-close" id="personEditorClose" type="button" aria-label="关闭编辑器">×</button>
-        <p class="person-eyebrow">二班 · 同学故事编辑</p>
-        <h2 id="personEditorTitle">编辑图文卡</h2>
-        <p class="person-editor-name" id="personEditorName"></p>
-        <div class="person-editor-pages" id="personEditorPages"></div>
-        <button class="person-add-page" id="personAddPage" type="button">＋ 添加一页</button>
-        <p class="person-editor-tip">每页填写文字并选择照片，最多 12 页，每张照片不超过 12 MB。</p>
-        <button class="person-save-button" id="personSaveButton" type="submit">保存图文卡</button>
-        <p class="person-editor-status" id="personEditorStatus" aria-live="polite"></p>
-      </form>
-    </section>
-  </main>
-  <script src="/entry/entry.js"></script>
+  </div>
+  <script type="module" src="/portal/portal.js"></script>
 </body>
 </html>

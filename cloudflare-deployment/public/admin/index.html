@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080f1c"><title>管理后台 · 二班共栖</title>
+  <link rel="stylesheet" href="/portal/portal.css"><link rel="stylesheet" href="/admin/admin.css">
+  <link rel="icon" href="/favicon_io/favicon.ico">
+</head>
+<body class="portal-body admin-body">
+  <main class="admin-wrap">
+    <header class="admin-header"><a class="admin-brand" href="/"><span class="brand-seal"><span>二</span><i>班</i></span><span><strong>二班共栖</strong><small>ADMIN CONSOLE</small></span></a><a class="admin-back" href="/">← 返回总览</a></header>
+    <section class="admin-login" id="adminLogin">
+      <div class="admin-orbit" aria-hidden="true"><span>ROOT</span><b>CS<br>02</b><i></i></div>
+      <div class="admin-login-copy"><p class="admin-kicker">SYSTEM ACCESS / 00</p><h1>管理员<br><em>控制台</em></h1><p>登录后可核验注册申请、管理社区账号状态和查看联系方式。</p>
+        <form id="adminLoginForm" class="admin-auth-form"><label for="adminPassword">管理员密钥</label><input id="adminPassword" type="password" autocomplete="current-password" required placeholder="输入现有站点管理员密码"><button type="submit">进入管理台 <span>↗</span></button><p id="adminLoginMessage" class="admin-message" aria-live="polite"></p></form>
+        <p class="admin-hint">使用当前保护活动编辑功能的管理员凭据。密钥仅用于本次登录，不会写入浏览器存储。</p>
+      </div>
+    </section>
+
+    <section class="admin-dashboard" id="adminDashboard" hidden>
+      <div class="dashboard-title"><div><p class="admin-kicker">SYSTEM ACCESS / 01</p><h1>账号管理</h1><p>只展示账号资料和审核状态。密码从不提供给管理界面。</p></div><button class="admin-logout" id="adminLogout" type="button">退出管理员</button></div>
+      <div class="admin-stats" id="adminStats"><div><span>待审核</span><strong id="pendingCount">—</strong></div><div><span>已启用</span><strong id="activeCount">—</strong></div><div><span>暂停 / 拒绝</span><strong id="disabledCount">—</strong></div></div>
+      <div class="admin-list-heading"><div><h2>注册账号</h2><p id="accountCount">正在读取账号资料…</p></div><div class="filter-tabs" role="tablist" aria-label="筛选账号状态"><button class="is-current" data-filter="pending" type="button">待审核</button><button data-filter="active" type="button">已启用</button><button data-filter="disabled" type="button">已停用</button><button data-filter="all" type="button">全部</button></div></div>
+      <div id="adminListMessage" class="admin-list-message" aria-live="polite"></div>
+      <div class="admin-users" id="adminUsers"></div>
+      <p class="admin-data-note"><span>安全提示</span>手机号和邮箱属于个人信息，仅用于核验账号与后续经授权的班级联系。当前未启用短信或邮件推送，也没有完成联系方式验证。</p>
+    </section>
+    <footer class="admin-footer"><span>二班共栖 · 权限管理模块</span><span>SESSION PROTECTED <i></i></span></footer>
+  </main>
+  <script type="module" src="/admin/admin.js"></script>
+</body>
+</html>
