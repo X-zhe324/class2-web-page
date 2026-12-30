@@ -292,5 +292,6 @@
   .poster { width: 235px; padding: 14px; }
   .poster-word { font-size: 36px; }
   .badge-flip-scene { width: 248px; height: 372px; }
+  .profile-bg-word { font-size: 86px; align-items: flex-end; padding-bottom: 92px; opacity: 0.22; }
   .member-profile-dl { grid-template-columns: 92px 1fr; }
 }

@@ -23,6 +23,7 @@ export function mountTopbar(navigate) {
       <button type="button" data-nav="/notes"><span class="dot"></span>同学手记</button>
       <button type="button" data-nav="/gallery"><span class="dot"></span>影像记录</button>
       <button type="button" data-nav="/profile"><span class="dot"></span>班级档案</button>
+      <button type="button" data-nav="/terminal"><span class="dot"></span>终端</button>
     </nav>
 
     <div class="tb-right">

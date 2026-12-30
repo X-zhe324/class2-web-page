@@ -221,7 +221,7 @@
   flex: 1;
   min-height: 460px;
   border: 1px solid var(--line);
-  background: #ECECE9;
+  background: transparent;
   overflow: hidden;
   display: grid;
   place-items: center;
@@ -232,6 +232,10 @@
   max-height: 66vh;
   object-fit: cover;
   display: block;
+  mix-blend-mode: multiply;
+  filter: brightness(1.07) contrast(1.06);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
 }
 .route-overlay {
   position: absolute;

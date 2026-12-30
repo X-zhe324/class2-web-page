@@ -35,23 +35,28 @@
     position: absolute;
     left: 16px;
     right: 16px;
-    bottom: 68px;
+    top: 50%;
+    transform: translateY(-44%);
     z-index: 5;
   }
   .nav-m-tile {
-    padding: 18px 14px;
+    padding: 20px 14px;
     background: rgba(44, 49, 56, 0.92);
     border: 1px solid rgba(255, 255, 255, 0.18);
     color: #fff;
     text-align: left;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 5px;
   }
   .nav-m-tile.active {
     background: var(--accent);
-    color: var(--accent-ink);
+    color: #16181B;
     border-color: var(--accent);
+  }
+  .nav-m-tile.active small {
+    color: #16181B;
+    opacity: 0.85;
   }
   .nav-m-tile small {
     font-family: var(--font-mono);
