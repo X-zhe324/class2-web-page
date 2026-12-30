@@ -11,22 +11,8 @@ import { renderNotesView } from './views/notes.js';
 import { renderProfileView } from './views/profile.js';
 import { renderGalleryView } from './views/gallery.js';
 import { renderSphereView } from './views/sphere.js';
+import { renderTerminalView } from './views/terminal.js';
 import { toast } from './ui/dialog.js';
-
-function placeholder(label, stage) {
-  return (root) => {
-    root.innerHTML = `
-      <section class="placeholder-view dot-grid">
-        <div class="placeholder-card">
-          <div class="section-badge" style="margin-bottom:14px"><span class="ico">▤</span>${label}</div>
-          <p style="margin:0 0 18px;font-size:13.5px">外壳、路由、鉴权与设计系统已就位。本模块将于 <strong>${stage}</strong> 完整落地。</p>
-          <button class="btn-accent btn-sm" type="button" id="phNav">打开径向导航 [M] »</button>
-        </div>
-      </section>
-    `;
-    root.querySelector('#phNav').addEventListener('click', () => navigate('/nav'));
-  };
-}
 
 applySettingsToDOM();
 initCursorTrail();
@@ -41,7 +27,7 @@ registerRoute('/notes', renderNotesView);
 registerRoute('/profile', renderProfileView);
 registerRoute('/gallery', renderGalleryView);
 registerRoute('/sphere', renderSphereView);
-registerRoute('/terminal', placeholder('班级终端', '阶段 6'));
+registerRoute('/terminal', renderTerminalView);
 
 // Global F12 debug interface
 window.CS2_DEBUG = {
