@@ -1,0 +1,175 @@
+/* ================== GALLERY & ZERO-REWRITE 3D PHOTO SPHERE ================== */
+.gallery-view {
+  position: relative; width: 100%; height: 100vh; height: 100dvh;
+  background: #0F141B; color: #E9EEF5; overflow: hidden;
+}
+.gal-media-stage { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; }
+.gal-img, .gal-filter-canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gal-filter-canvas { position: absolute; inset: 0; }
+.gal-img.duotone { filter: grayscale(1) contrast(1.22) sepia(1) hue-rotate(172deg) saturate(2.4); }
+.gal-hud-ring { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
+.gal-head { position: absolute; left: clamp(18px, 3vw, 44px); top: 72px; z-index: 7; color: #E9EEF5; }
+.gal-vignette {
+  position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: linear-gradient(180deg, rgba(12, 16, 22, 0.5) 0%, transparent 25%, transparent 65%, rgba(12, 16, 22, 0.88) 100%);
+}
+.gal-bottom {
+  position: absolute; left: clamp(18px, 3vw, 44px); right: clamp(18px, 3vw, 44px); bottom: 20px; z-index: 8;
+  display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; flex-wrap: wrap;
+}
+.gal-caption h2 { margin: 4px 0 0; font-size: clamp(20px, 2.4vw, 28px); font-weight: 800; }
+
+/* Film-perforation thumbnail strip */
+.gal-thumbs.film-strip {
+  display: flex; gap: 6px; max-width: 44vw; overflow-x: auto; scrollbar-width: none;
+  padding: 6px 8px;
+  background: rgba(12, 16, 22, 0.72);
+  border-top: 3px dashed rgba(233, 238, 245, 0.28);
+  border-bottom: 3px dashed rgba(233, 238, 245, 0.28);
+}
+.gal-thumbs::-webkit-scrollbar { display: none; }
+.gal-thumb { width: 70px; height: 46px; padding: 2px; border: 1px solid rgba(255, 255, 255, 0.28); background: #0C1016; flex-shrink: 0; }
+.gal-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gal-thumb.active { border-color: var(--accent-bright); background: var(--accent); }
+
+.gal-controls {
+  display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+  background: rgba(19, 23, 30, 0.82); backdrop-filter: blur(10px); border: 1px solid rgba(186, 208, 232, 0.2);
+}
+.gal-filter-btn { padding: 6px 10px; border: 1px solid rgba(255, 255, 255, 0.2); background: transparent; color: #E9EEF5; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.gal-filter-btn.active { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
+.gal-shutter {
+  width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--accent-bright);
+  background: #FFFFFF; color: #14181F; display: grid; place-items: center;
+}
+
+.polaroid-card { width: min(440px, 86vw); margin: 0 auto; padding: 18px 18px 22px; background: var(--paper); color: #14181F; border: 1px solid var(--line); }
+.polaroid-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; }
+.polaroid-meta { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 14px; }
+
+/* ================== ZERO-REWRITE 3D PHOTO SPHERE (exact public/style.css engine) ================== */
+.sphere-view {
+  --sp-bg: radial-gradient(ellipse at 50% 45%, #1E293B 0%, #13171E 62%, #0C1016 100%);
+  --sp-ink: #E9EEF5;
+  --sp-muted: rgba(218, 232, 248, 0.65);
+  --sp-title: rgba(233, 238, 245, 0.22);
+  --sp-card-border: rgba(46, 155, 255, 0.36);
+  --sp-shade-rgb: 14, 20, 30;
+  --sp-vig: radial-gradient(ellipse 52% 56% at 50% 50%, rgba(12, 16, 22, 0) 42%, rgba(8, 12, 18, 0.28) 100%);
+  --sp-ctrl-bg: rgba(19, 23, 30, 0.72);
+  --sp-ctrl-bd: rgba(186, 208, 232, 0.26);
+  --photo-width: clamp(128px, 16vw, 208px);
+
+  position: relative; width: 100%; height: 100vh; height: 100dvh;
+  background: var(--sp-bg); color: var(--sp-ink); overflow: hidden;
+  transition: background 0.45s var(--ease), color 0.35s var(--ease);
+}
+.sphere-view[data-sphere-theme='warm'] {
+  --sp-bg: radial-gradient(ellipse at 50% 43%, #fbf5e8 0%, #f2eadb 48%, #dfd0b9 100%);
+  --sp-ink: #594435;
+  --sp-muted: #927b67;
+  --sp-title: #634a38;
+  --sp-card-border: rgba(107, 78, 53, 0.18);
+  --sp-shade-rgb: 239, 226, 201;
+  --sp-vig: radial-gradient(ellipse 49% 53% at 50% 50%, rgba(244, 236, 219, 0) 41%, rgba(171, 137, 101, 0.09) 70%, rgba(136, 102, 72, 0.2) 100%);
+  --sp-ctrl-bg: rgba(255, 251, 242, 0.65);
+  --sp-ctrl-bd: rgba(91, 66, 45, 0.24);
+}
+.sphere-ctrl { background: var(--sp-ctrl-bg); color: var(--sp-ink); border-color: var(--sp-ctrl-bd); }
+.sphere-head {
+  position: absolute; left: clamp(16px, 3vw, 44px); right: clamp(16px, 3vw, 44px); top: 70px; z-index: 15;
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.sphere-head-left, .sphere-head-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.sphere-main {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  perspective: 1100px; perspective-origin: 50% 50%;
+}
+.sphere-stage, .sphere-front-stage {
+  position: absolute; inset: 0; perspective: 1100px; perspective-origin: 50% 50%; overflow: hidden;
+  user-select: none; -webkit-user-select: none; -webkit-user-drag: none;
+}
+.sphere-stage { z-index: 0; cursor: grab; touch-action: none; }
+.sphere-stage.dragging { cursor: grabbing; }
+.sphere-front-stage { z-index: 2; pointer-events: none; }
+.sphere-world { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; will-change: transform; }
+.sphere-front-stage .sphere-world { pointer-events: none; }
+
+.sphere-card {
+  position: absolute; left: 0; top: 0;
+  width: var(--photo-width); height: auto; aspect-ratio: 3 / 2;
+  margin-left: calc(var(--photo-width) / -2); margin-top: calc(var(--photo-width) / -3);
+  padding: 0; border: 1px solid var(--sp-card-border); border-radius: 4px; background: transparent;
+  overflow: hidden; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+  transform-style: preserve-3d; backface-visibility: visible;
+  filter: blur(var(--blur, 0)) saturate(0.96);
+  pointer-events: auto; cursor: pointer;
+  transition: filter 0.18s ease, opacity 0.18s ease, border-color 0.2s;
+}
+.sphere-card img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.sphere-card::after {
+  content: ''; position: absolute; inset: 0; border-radius: 3px;
+  background: rgba(var(--sp-shade-rgb), var(--shade, 0)); pointer-events: none;
+}
+.sphere-card:hover { filter: blur(0) saturate(1.08) brightness(1.05); border-color: var(--accent-bright); }
+
+.sphere-hero-title {
+  position: relative; z-index: 1; margin: 0; text-align: center; pointer-events: none;
+  font-size: clamp(28px, 4.6vw, 62px); font-weight: 800; line-height: 1.32; letter-spacing: 0.06em;
+  color: var(--sp-title);
+}
+.sphere-vignette { position: absolute; inset: 0; z-index: 3; pointer-events: none; background: var(--sp-vig); }
+.sphere-hover-title {
+  position: fixed; z-index: 12; left: 50%; bottom: 86px; transform: translateX(-50%);
+  padding: 4px 14px; background: var(--accent); color: #FFFFFF; font-size: 12.5px; font-weight: 700;
+  opacity: 0; transition: opacity 0.18s; pointer-events: none;
+}
+.sphere-hover-title.show { opacity: 1; }
+.sphere-bottom {
+  position: fixed; z-index: 12; left: clamp(16px, 3vw, 44px); right: clamp(16px, 3vw, 44px); bottom: 20px;
+  display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; pointer-events: none;
+}
+.sphere-intro { font-size: 13px; line-height: 1.65; }
+.sphere-intro span { display: block; font-family: var(--font-mono); font-size: 9.5px; color: var(--sp-muted); }
+.sphere-drag-hint { display: flex; align-items: center; gap: 12px; font-size: 11px; color: var(--sp-muted); text-align: right; }
+.sphere-drag-hint small { display: block; font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.14em; }
+
+/* 3-Layer Shuffle Story Deck Modal (verbatim animations from public/style.css) */
+.sphere-deck-wrap { padding: 14px; }
+.sphere-detail-card {
+  position: relative; isolation: isolate; display: grid; grid-template-columns: 1.15fr 0.85fr;
+  background: var(--surface-elevated); border: 1px solid var(--line);
+  transform-style: preserve-3d; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
+}
+.sphere-detail-card::before, .sphere-detail-card::after {
+  content: ''; position: absolute; z-index: -1; inset: 10px -8px -8px;
+  border: 1px solid var(--line); background: var(--bg-light-2); pointer-events: none;
+}
+.sphere-detail-card::before { transform: translateZ(-12px) rotate(1.6deg); opacity: 0.72; }
+.sphere-detail-card::after { transform: translateZ(-6px) rotate(-1deg); opacity: 0.88; }
+.sphere-detail-img-wrap { position: relative; min-height: 320px; background: #0C1016; overflow: hidden; cursor: pointer; }
+.sphere-detail-img-wrap > img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+.sphere-detail-copy { padding: clamp(20px, 3.5vw, 40px); align-self: center; }
+
+.sphere-detail-card.shuffle-out { animation: storyFlyOut 0.3s cubic-bezier(0.55, 0.05, 0.85, 0.35) forwards; }
+.sphere-detail-card.shuffle-out-back { animation: storyFlyOutBack 0.3s cubic-bezier(0.55, 0.05, 0.85, 0.35) forwards; }
+.sphere-detail-card.shuffle-in { animation: storyFlyIn 0.46s cubic-bezier(0.18, 0.72, 0.28, 1) both; }
+.sphere-detail-card.shuffle-in-back { animation: storyFlyInBack 0.46s cubic-bezier(0.18, 0.72, 0.28, 1) both; }
+@keyframes storyFlyOut { to { opacity: 0; transform: perspective(1100px) translate3d(58%, -5%, 90px) rotate(8deg) scale(0.88); } }
+@keyframes storyFlyOutBack { to { opacity: 0; transform: perspective(1100px) translate3d(-58%, -5%, 90px) rotate(-8deg) scale(0.88); } }
+@keyframes storyFlyIn { from { opacity: 0; transform: perspective(1100px) translate3d(-16%, 2%, -80px) rotate(-5deg) scale(0.9); } to { opacity: 1; transform: translate3d(0, 0, 0) rotate(0) scale(1); } }
+@keyframes storyFlyInBack { from { opacity: 0; transform: perspective(1100px) translate3d(16%, 2%, -80px) rotate(5deg) scale(0.9); } to { opacity: 1; transform: translate3d(0, 0, 0) rotate(0) scale(1); } }
+
+@media (max-width: 767px) {
+  .sphere-view { --photo-width: clamp(86px, 26vw, 118px); }
+  .sphere-head { top: 58px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .sphere-head-left, .sphere-head-right { flex-wrap: nowrap; flex-shrink: 0; }
+  .sphere-head::-webkit-scrollbar { display: none; }
+  .sphere-head .btn-sm { padding: 5px 8px; font-size: 10.5px; }
+  .sphere-drag-hint span { display: none; }
+  .sphere-detail-card { grid-template-columns: 1fr; }
+  .sphere-detail-img-wrap { min-height: 220px; }
+  .gal-thumbs.film-strip { max-width: 100%; }
+  .gal-bottom { flex-direction: column; align-items: stretch; }
+}

@@ -1,0 +1,79 @@
+@font-face {
+  font-family: 'Archivo Black';
+  src: url('/fonts/ArchivoBlack-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/JetBrainsMono-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/JetBrainsMono-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Core Endfield Blue Palette (85% low-saturation monochrome / 10% charcoal / <=4% USTC blue / <=1% sakura) */
+  --bg-light: #EDF0F3;
+  --bg-light-2: #F5F7F9;
+  --surface: #F7F9FB;
+  --surface-elevated: #FFFFFF;
+  --ink: #14181F;
+  --ink-soft: rgba(20, 24, 31, 0.64);
+  --dark: #13171E;
+  --dark-2: #1D232D;
+  --line: rgba(38, 56, 78, 0.14);
+  --line-dark: rgba(186, 208, 232, 0.15);
+  --grid-dot: rgba(68, 92, 122, 0.13);
+  --grid-dot-dark: rgba(148, 178, 212, 0.10);
+  --contour-stroke: rgba(74, 102, 136, 0.14);
+  --hairline: rgba(20, 24, 31, 0.10);
+
+  /* USTC Blue (WCAG AA: #1E6FEB + #FFFFFF = 4.64:1) & #2E9BFF strictly for dark surfaces */
+  --accent: #1E6FEB;
+  --accent-bright: #2E9BFF;
+  --accent-ink: #FFFFFF;
+  --accent-soft: rgba(30, 111, 235, 0.10);
+  --sakura: #F472B6;
+  --sakura-soft: rgba(244, 114, 182, 0.16);
+  --paper: #ECEFF3;
+
+  --hud-opacity: 1;
+  --split-x: 56%;
+  --split-skew: 6.5%;
+
+  --font-display: 'Archivo Black', 'Bahnschrift', 'Arial Black', sans-serif;
+  --font-zh: 'HarmonyOS Sans SC', 'MiSans', 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Consolas', 'Cascadia Mono', monospace;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 0.2s;
+  --dur-mid: 0.45s;
+  --dur-slow: 0.7s;
+
+  --topbar-h: 60px;
+  --max-w: 1680px;
+}
+
+[hidden] { display: none !important; }
+
+:root[data-theme='dark'] {
+  --bg-light: #13171E;
+  --bg-light-2: #1A2029;
+  --surface: #1B222C;
+  --surface-elevated: #222B38;
+  --ink: #E9EEF5;
+  --ink-soft: rgba(233, 238, 245, 0.66);
+  --line: rgba(186, 208, 232, 0.15);
+  --hairline: rgba(186, 208, 232, 0.12);
+  --grid-dot: rgba(148, 178, 212, 0.10);
+  --contour-stroke: rgba(120, 160, 210, 0.14);
+}
