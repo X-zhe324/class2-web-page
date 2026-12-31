@@ -1,27 +1,24 @@
 /**
- * Activity Archive — Diagonal Split Stage
- * Features:
- *   - 480ms diagonal clip-path wipe + 3px leading #2E9BFF edge line + 45ms staggered right-pane reveal
- *   - Strictly 2 primary buttons (展开图文 / 标准六视图 ▾) + compact 管理 ▾ menu
- *   - In-stage Exploded Multi-Page view (with SVG leader stroke-dashoffset growth) & Six-View blueprint grid
- *   - 96×72 Float32Array zero-GC particle cloud dissolve (cancellable single rAF, Claude P1-23 fix)
- *   - Cached pointermove element refs & rect (Claude P1-30 fix)
+ * Activity Archive — Real 3D Hyper3D GLB Models + True Six-View + Full-Viewport Story Reader (Items 7 & 10)
+ * - Uses genuine WebGL1 GLB viewer (glb-stage.js) when CONFIG.sceneModels[slug] exists
+ * - Shows honest wireframe placeholder when a model has not yet arrived (NEVER fakes with 2D sticker!)
+ * - Standard six-view calls glbStage.renderSixViews() for authentic 3D angles
+ * - Story Reader opens completely FULL-VIEWPORT (100vw × 100dvh, Item 10)
+ * - Keeps 「管理 ▾」 (新增 / 编辑 / 删除) unchanged
  */
 import { CONFIG, inferSceneSlug, getActivityCampus, getActivityCodename, resolveActivityCover } from '../config.js';
 import { fetchActivities, deleteActivity } from '../api.js';
 import { store, playTick } from '../store.js';
 import { confirmDialog, toast, escapeHtml } from '../ui/dialog.js';
 import { openActivityEditor } from '../ui/activity-editor.js';
+import { createGlbStage } from '../ui/glb-stage.js';
 
 const PER_PAGE = 5;
 
-function getVisualForActivity(item) {
-  const slug = inferSceneSlug(item);
-  if (slug && CONFIG.sceneObjects[slug]) {
-    return { src: CONFIG.sceneObjects[slug], isRender: true };
-  }
-  return { src: resolveActivityCover(item, { warm: false }), isRender: false };
-}
+const MODEL_PROMPT_REF = {
+  welcome: '01', autumn: '02', basketball: '03', winter: '04', study: '05',
+  books: '06', campus: '07', friends: '08', garden: '09', lights: '10',
+};
 
 function getPages(item) {
   if (Array.isArray(item?.pages) && item.pages.length) {
@@ -42,22 +39,9 @@ export async function renderArchiveView(container, { param, query, navigate }) {
   let campusFilter = query.get('campus') || 'all';
   let activeId = param || '';
   let thumbPage = 0;
-  let stageMode = 'turntable'; // 'turntable' | 'explode' | 'sixview'
-
-  let yaw = 0, pitch = 0, vyaw = 0, vpitch = 0, dragging = false, lastX = 0, lastY = 0;
-  let rafTurn = 0, rafDissolve = 0;
-
-  // Pre-allocated Float32Array particle pool for zero-GC 96×72 sampling dissolve
-  const MAX_PTS = window.innerWidth < 768 ? 640 : 1900;
-  const pX = new Float32Array(MAX_PTS);
-  const pY = new Float32Array(MAX_PTS);
-  const pVx = new Float32Array(MAX_PTS);
-  const pVy = new Float32Array(MAX_PTS);
-  const pSz = new Float32Array(MAX_PTS);
-  const pCol = new Array(MAX_PTS);
-  const offCanvas = document.createElement('canvas');
-  offCanvas.width = 96; offCanvas.height = 72;
-  const offCtx = offCanvas.getContext('2d', { willReadFrequently: true });
+  let stageMode = 'turntable'; // 'turntable' | 'sixview'
+  let activeGlb = null;
+  let activeReader = null;
 
   const getFiltered = () => campusFilter === 'all' ? all : all.filter(a => getActivityCampus(a) === campusFilter);
 
@@ -80,13 +64,12 @@ export async function renderArchiveView(container, { param, query, navigate }) {
           <line x1="360" y1="200" x2="388" y2="200" stroke="#2E9BFF" stroke-width="1"/>
         </svg>
         <div id="aVisualSlot" class="arch-visual-slot"></div>
-        <canvas class="arch-dissolve" id="aDissolve"></canvas>
       </div>
 
       <div class="arch-azel hud-layer">
-        <div>AZ <b id="aAz">+000°</b></div>
-        <div>EL <b id="aEl">+000°</b></div>
-        <div style="opacity:.6" id="aStageHint">DRAG TO TILT · 96×72 CLOUD</div>
+        <div>AZ <b id="aAz">+026°</b></div>
+        <div>EL <b id="aEl">+014°</b></div>
+        <div style="opacity:.68" id="aStageHint">DRAG 360° · REAL 3D GLB</div>
       </div>
 
       <div class="arch-right dot-grid">
@@ -116,9 +99,8 @@ export async function renderArchiveView(container, { param, query, navigate }) {
         </div>
         <p class="arch-desc arch-stagger" style="--st:5" id="aDesc"></p>
 
-        <!-- Strictly 2 primary industrial action buttons per reference f_011 -->
         <div class="arch-btn-row arch-stagger" style="--st:6">
-          <button class="btn-dark" type="button" id="aFanBtn">展开图文</button>
+          <button class="btn-dark" type="button" id="aReadBtn">阅读图文（全屏）</button>
           <button class="btn-outline" type="button" id="aSixBtn">标准六视图 ▾</button>
         </div>
       </div>
@@ -127,102 +109,73 @@ export async function renderArchiveView(container, { param, query, navigate }) {
     </section>
   `;
 
-  const dissolveCanvas = container.querySelector('#aDissolve');
-  const stage = container.querySelector('#aStage');
-  const reticle = container.querySelector('#aReticle');
   const visualSlot = container.querySelector('#aVisualSlot');
+  const reticle = container.querySelector('#aReticle');
   const azEl = container.querySelector('#aAz');
   const elEl = container.querySelector('#aEl');
-  const fanBtn = container.querySelector('#aFanBtn');
   const sixBtn = container.querySelector('#aSixBtn');
   const stageHint = container.querySelector('#aStageHint');
   const adminMenu = container.querySelector('#aAdminMenu');
 
-  let stageRect = stage.getBoundingClientRect();
-  const refreshRect = () => { stageRect = stage.getBoundingClientRect(); };
+  // Full-Viewport Story Reader (Item 10)
+  const openStoryReader = item => {
+    activeReader?.close?.();
+    const pages = getPages(item);
+    let pageIdx = 0;
 
-  // High-density 96×72 Float32Array particle cloud dissolve (420ms, zero-GC, single rAF)
-  const runDissolve = () => {
-    if (!store.settings.particles || store.settings.reducedMotion) return;
-    cancelAnimationFrame(rafDissolve);
-    rafDissolve = 0;
-    refreshRect();
-    const W = stageRect.width, H = stageRect.height;
-    if (!W || !H) return;
-    dissolveCanvas.width = W; dissolveCanvas.height = H;
-    const ctx = dissolveCanvas.getContext('2d');
-    const sw = 96, sh = 72;
-    let count = 0;
+    const rd = document.createElement('div');
+    rd.className = 'arch-fs-reader';
+    rd.setAttribute('role', 'dialog');
+    rd.setAttribute('aria-modal', 'true');
+    rd.setAttribute('aria-label', `${item.title} 全屏图文阅读`);
 
-    const imgEl = visualSlot.querySelector('img');
-    if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
-      try {
-        offCtx.clearRect(0, 0, sw, sh);
-        offCtx.drawImage(imgEl, 0, 0, sw, sh);
-        const data = offCtx.getImageData(0, 0, sw, sh).data;
-        const ox = W * 0.16, oy = H * 0.16;
-        const rw = W * 0.68, rh = H * 0.68;
-        const step = window.innerWidth < 768 ? 2 : 1;
-        for (let y = 0; y < sh; y += step) {
-          for (let x = 0; x < sw; x += step) {
-            if (count >= MAX_PTS) break;
-            const i = (y * sw + x) * 4;
-            const a = data[i + 3];
-            const r = data[i], g = data[i + 1], b = data[i + 2];
-            const lum = r * 0.299 + g * 0.587 + b * 0.114;
-            if (a > 90 && lum > 22 && ((x + y) % 2 === 0 || Math.random() > 0.55)) {
-              const px = ox + (x / sw) * rw;
-              const py = oy + (y / sh) * rh;
-              const dx = px - W * 0.5;
-              const dy = py - H * 0.5;
-              const mag = Math.max(24, Math.hypot(dx, dy));
-              // Tangential swirl + radial dispersion
-              pX[count] = px;
-              pY[count] = py;
-              pVx[count] = (dx / mag) * (2.6 + Math.random() * 5.2) - (dy / mag) * 1.4;
-              pVy[count] = (dy / mag) * (2.6 + Math.random() * 5.2) + (dx / mag) * 1.4 - 0.6;
-              pSz[count] = window.innerWidth < 768 ? 1.8 : 1.5;
-              pCol[count] = (count % 5 === 0) ? '#2E9BFF' : `rgb(${r},${g},${b})`;
-              count++;
-            }
-          }
-        }
-      } catch {}
-    }
-    if (count < 80) {
-      count = Math.min(MAX_PTS, 360);
-      for (let k = 0; k < count; k++) {
-        const ang = Math.random() * Math.PI * 2;
-        const rad = 20 + Math.random() * 110;
-        pX[k] = W * 0.5 + Math.cos(ang) * rad;
-        pY[k] = H * 0.5 + Math.sin(ang) * rad;
-        pVx[k] = Math.cos(ang) * (2 + Math.random() * 4.5);
-        pVy[k] = Math.sin(ang) * (2 + Math.random() * 4.5);
-        pSz[k] = 1.6;
-        pCol[k] = k % 4 === 0 ? '#2E9BFF' : '#DCE8F6';
-      }
-    }
-
-    let f = 0;
-    const total = 26; // ~420ms @ 60fps
-    const step = () => {
-      f++;
-      ctx.clearRect(0, 0, W, H);
-      const t = f / total;
-      const alpha = Math.max(0, 1 - t * t);
-      ctx.globalAlpha = alpha;
-      for (let k = 0; k < count; k++) {
-        pX[k] += pVx[k];
-        pY[k] += pVy[k];
-        pVx[k] *= 0.92;
-        pVy[k] *= 0.92;
-        ctx.fillStyle = pCol[k];
-        ctx.fillRect(pX[k], pY[k], pSz[k], pSz[k]);
-      }
-      if (f < total) rafDissolve = requestAnimationFrame(step);
-      else { ctx.clearRect(0, 0, W, H); rafDissolve = 0; }
+    const drawPage = () => {
+      const p = pages[pageIdx] || { image: resolveActivityCover(item), text: item.description || '' };
+      rd.innerHTML = `
+        <header class="afr-head">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span class="tag-num">READER</span>
+            <strong>${escapeHtml(item.title)}</strong>
+            <span class="mono" style="font-size:10px;opacity:.65">${escapeHtml(item.date || '')}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <span class="mono" style="font-size:11px;color:var(--accent-bright)">${pageIdx + 1} / ${pages.length}</span>
+            <button type="button" class="btn-accent btn-sm" id="afrClose">关闭 [Esc]</button>
+          </div>
+        </header>
+        <div class="afr-body">
+          <div class="afr-media">
+            <img src="${escapeHtml(p.image)}" alt="${escapeHtml(item.title)} 第 ${pageIdx + 1} 页">
+          </div>
+          <div class="afr-copy">
+            <h2>${escapeHtml(item.title)}</h2>
+            <p>${escapeHtml(p.text || item.description || '')}</p>
+            ${pages.length > 1 ? `<div class="afr-nav">
+              <button type="button" class="btn-outline btn-sm btn-ghost-dark" id="afrPrev">‹ 上一页</button>
+              <button type="button" class="btn-accent btn-sm" id="afrNext">下一页 ›</button>
+            </div>` : ''}
+          </div>
+        </div>
+      `;
+      rd.querySelector('#afrClose').addEventListener('click', close);
+      rd.querySelector('#afrPrev')?.addEventListener('click', () => { pageIdx = (pageIdx - 1 + pages.length) % pages.length; drawPage(); });
+      rd.querySelector('#afrNext')?.addEventListener('click', () => { pageIdx = (pageIdx + 1) % pages.length; drawPage(); });
     };
-    rafDissolve = requestAnimationFrame(step);
+
+    const onKey = e => {
+      if (e.key === 'Escape') close();
+      else if (e.key === 'ArrowRight' && pages.length > 1) { pageIdx = (pageIdx + 1) % pages.length; drawPage(); }
+      else if (e.key === 'ArrowLeft' && pages.length > 1) { pageIdx = (pageIdx - 1 + pages.length) % pages.length; drawPage(); }
+    };
+    const close = () => {
+      window.removeEventListener('keydown', onKey);
+      rd.remove();
+      if (activeReader?.el === rd) activeReader = null;
+    };
+    document.body.appendChild(rd);
+    drawPage();
+    window.addEventListener('keydown', onKey);
+    activeReader = { el: rd, close };
   };
 
   const renderFilters = () => {
@@ -231,7 +184,7 @@ export async function renderArchiveView(container, { param, query, navigate }) {
     root.innerHTML = pills.map(([id, label]) => `<button type="button" class="arch-filter-pill ${campusFilter === id ? 'active' : ''}" data-c="${id}">${label}</button>`).join('');
     root.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
       campusFilter = b.dataset.c; thumbPage = 0; activeId = ''; stageMode = 'turntable';
-      renderFilters(); renderActive(true);
+      renderFilters(); renderActive();
     }));
   };
 
@@ -245,92 +198,93 @@ export async function renderArchiveView(container, { param, query, navigate }) {
     return { item: list[idx], idx, list };
   };
 
-  let activeObjEl = null;
-  const applyTurntable = () => {
-    if (!activeObjEl || stageMode !== 'turntable') return;
-    if (store.settings.reducedMotion) { activeObjEl.style.transform = 'none'; return; }
-    activeObjEl.style.transform = `rotateY(${yaw.toFixed(1)}deg) rotateX(${pitch.toFixed(1)}deg)`;
-    if (reticle) reticle.style.transform = `rotate(${(yaw * 0.5).toFixed(1)}deg)`;
-    if (azEl) azEl.textContent = `${yaw >= 0 ? '+' : ''}${String(Math.round(yaw)).padStart(3, '0')}°`;
-    if (elEl) elEl.textContent = `${pitch >= 0 ? '+' : ''}${String(Math.round(pitch)).padStart(3, '0')}°`;
+  const cleanupGlb = () => {
+    if (activeGlb) { activeGlb.destroy(); activeGlb = null; }
   };
 
-  const syncStageButtons = () => {
-    fanBtn.textContent = stageMode === 'explode' ? '返回转台' : '展开图文';
-    sixBtn.textContent = stageMode === 'sixview' ? '返回转台' : '标准六视图 ▾';
-    fanBtn.className = stageMode === 'explode' ? 'btn-accent' : 'btn-dark';
+  const renderVisual = async item => {
+    const slug = inferSceneSlug(item) || 'welcome';
+    const modelUrl = CONFIG.sceneModels?.[slug] || null;
+    sixBtn.textContent = stageMode === 'sixview' ? '返回 3D 实物' : '标准六视图 ▾';
     sixBtn.className = stageMode === 'sixview' ? 'btn-accent' : 'btn-outline';
     reticle.style.opacity = stageMode === 'turntable' ? '0.62' : '0.16';
-    stageHint.textContent = stageMode === 'turntable'
-      ? 'DRAG TO TILT · 96×72 CLOUD'
-      : (stageMode === 'explode' ? 'IN-STAGE EXPLODED VIEW' : 'IN-STAGE ORTHOGRAPHIC MATRIX');
-  };
 
-  const renderVisual = (item) => {
-    const vis = getVisualForActivity(item);
-    const pages = getPages(item);
-    if (stageMode === 'explode') {
-      const shown = pages.slice(0, 4);
+    if (!modelUrl) {
+      cleanupGlb();
+      stageHint.textContent = `AWAITING 3D MODEL // ${slug.toUpperCase()}`;
+      azEl.textContent = '---'; elEl.textContent = '---';
+      sixBtn.disabled = true;
       visualSlot.innerHTML = `
-        <div class="arch-inline-explode">
-          <svg class="arch-leader-svg" viewBox="0 0 600 420" preserveAspectRatio="none" aria-hidden="true">
-            <path class="leader-path" d="M300 210 L140 105 L70 105"/>
-            <path class="leader-path" d="M300 210 L460 110 L530 110"/>
-            <path class="leader-path" d="M300 210 L150 315 L70 315"/>
-            <path class="leader-path" d="M300 210 L455 310 L530 310"/>
-            <circle cx="300" cy="210" r="4" fill="#2E9BFF"/>
+        <div class="arch-model-pending">
+          <svg viewBox="0 0 120 120" width="92" height="92" aria-hidden="true">
+            <polygon points="60,12 106,36 106,84 60,108 14,84 14,36" fill="none" stroke="#2E9BFF" stroke-width="1.4" stroke-dasharray="4 4"/>
+            <polyline points="14,36 60,60 106,36" fill="none" stroke="rgba(186,208,232,0.55)" stroke-width="1"/>
+            <line x1="60" y1="60" x2="60" y2="108" stroke="rgba(186,208,232,0.55)" stroke-width="1"/>
+            <circle cx="60" cy="60" r="4" fill="#F472B6"/>
           </svg>
-          <div class="arch-explode-grid">
-            ${shown.map((p, i) => `
-              <figure class="arch-explode-card" style="--ei:${i}">
-                <img src="${escapeHtml(p.image)}" alt="第 ${i + 1} 页">
-                <figcaption><b>P${String(i + 1).padStart(2, '0')}</b> ${escapeHtml((p.text || item.title).slice(0, 26))}</figcaption>
-              </figure>
-            `).join('')}
-          </div>
+          <strong class="mono">3D MODEL PENDING</strong>
+          <span>物件 <code>${escapeHtml(slug)}</code> 暂无实物 GLB 模型</span>
+          <small>请参考提示词报告 #${MODEL_PROMPT_REF[slug] || '??'} 补生成后接入</small>
         </div>
       `;
-      activeObjEl = null;
-    } else if (stageMode === 'sixview') {
-      const cells = [
-        null, ['TOP', pages[0]?.image || vis.src], null,
-        ['LEFT', pages[1]?.image || vis.src], ['FRONT', vis.src, 'front'], ['RIGHT', pages[2]?.image || vis.src],
-        null, ['BACK', pages[3]?.image || vis.src], null,
-      ];
+      return;
+    }
+
+    sixBtn.disabled = false;
+    if (stageMode === 'sixview' && activeGlb?.ok) {
+      const views = activeGlb.renderSixViews();
+      stageHint.textContent = 'TRUE 3D ORTHO SIX-VIEW';
       visualSlot.innerHTML = `
         <div class="arch-inline-six">
-          ${cells.map(c => c
-            ? `<div class="arch-six-cell ${c[2] || ''}"><img src="${escapeHtml(c[1])}" alt="${c[0]}"><span>${c[0]}</span></div>`
-            : `<div class="arch-six-cell empty"></div>`).join('')}
+          ${views.map(v => `<div class="arch-six-cell ${v.label === 'FRONT' ? 'front' : ''}"><img src="${v.src}" alt="${v.label}"><span>${v.label}</span></div>`).join('')}
         </div>
       `;
-      activeObjEl = null;
-    } else {
-      visualSlot.innerHTML = vis.isRender
-        ? `<img class="arch-obj-img" id="aObjEl" src="${vis.src}" alt="${escapeHtml(item.title)}" draggable="false">`
-        : `<div class="arch-viewfinder" id="aObjEl"><img src="${escapeHtml(vis.src)}" alt="${escapeHtml(item.title)}" draggable="false"></div>`;
-      activeObjEl = visualSlot.querySelector('#aObjEl');
-      applyTurntable();
+      return;
     }
-    syncStageButtons();
+
+    // Mount live 3D GLB canvas
+    cleanupGlb();
+    stageHint.textContent = `DRAG 360° · REAL 3D GLB (${slug.toUpperCase()})`;
+    visualSlot.innerHTML = `<canvas class="arch-glb-canvas" id="aGlbCanvas" aria-label="可 360° 拖拽旋转的真实 3D 物件模型"></canvas>`;
+    const cEl = visualSlot.querySelector('#aGlbCanvas');
+    activeGlb = createGlbStage(cEl, {
+      onAngle: (y, p) => {
+        azEl.textContent = `${y >= 0 ? '+' : ''}${String(Math.round(y)).padStart(3, '0')}°`;
+        elEl.textContent = `${p >= 0 ? '+' : ''}${String(Math.round(p)).padStart(3, '0')}°`;
+      },
+    });
+    if (!activeGlb.ok) {
+      visualSlot.innerHTML = `<div class="arch-model-pending"><strong>WebGL 不可用</strong><span>无法加载真实 3D 模型</span></div>`;
+      return;
+    }
+    try {
+      await activeGlb.load(modelUrl);
+      if (stageMode === 'sixview') {
+        const views = activeGlb.renderSixViews();
+        visualSlot.innerHTML = `
+          <div class="arch-inline-six">
+            ${views.map(v => `<div class="arch-six-cell ${v.label === 'FRONT' ? 'front' : ''}"><img src="${v.src}" alt="${v.label}"><span>${v.label}</span></div>`).join('')}
+          </div>
+        `;
+      }
+    } catch (err) {
+      visualSlot.innerHTML = `<div class="arch-model-pending"><strong>模型加载失败</strong><span>${escapeHtml(err.message)}</span></div>`;
+    }
   };
 
-  const renderActive = (withEffect = false) => {
+  const renderActive = () => {
     const { item, idx, list } = getActiveItem();
     const thumbsBar = container.querySelector('#aThumbs');
-
     if (!item) {
+      cleanupGlb();
       container.querySelector('#aCode').textContent = 'EMPTY';
       container.querySelector('#aTitle').textContent = '暂无该地标关联活动';
       container.querySelector('#aDesc').textContent = '切换筛选条件或点击「管理 ▾」新增活动档案。';
       visualSlot.innerHTML = ''; thumbsBar.innerHTML = '';
       return;
     }
-
-    if (withEffect && stageMode === 'turntable') runDissolve();
     const numStr = String(idx + 1).padStart(2, '0');
     const campus = CONFIG.campuses.find(c => c.id === getActivityCampus(item)) || CONFIG.campuses[0];
-
     container.querySelector('#aGiantNum').textContent = numStr;
     container.querySelector('#aCode').textContent = getActivityCodename(item, idx);
     container.querySelector('#aMetaId').textContent = `ACT-${numStr} · ${item.date || '—'}`;
@@ -347,75 +301,32 @@ export async function renderArchiveView(container, { param, query, navigate }) {
       ${totalPages > 1 ? `<button class="arch-page-btn" type="button" data-tp="-1" aria-label="上一页">‹</button>` : ''}
       ${slice.map((a, i) => {
         const realIdx = thumbPage * PER_PAGE + i;
-        const v = getVisualForActivity(a);
-        return `<button class="arch-thumb ${a.id === item.id ? 'active' : ''} ${v.isRender ? '' : 'is-photo'}" type="button" data-id="${escapeHtml(a.id)}" title="${escapeHtml(a.title)}">
-          <img src="${escapeHtml(v.src)}" alt="${escapeHtml(a.title)}" loading="lazy">
+        const sl = inferSceneSlug(a);
+        const has3d = Boolean(sl && CONFIG.sceneModels?.[sl]);
+        return `<button class="arch-thumb ${a.id === item.id ? 'active' : ''}" type="button" data-id="${escapeHtml(a.id)}" title="${escapeHtml(a.title)}${has3d ? '（3D 实物）' : '（待补模型）'}">
+          <img src="${escapeHtml(resolveActivityCover(a, { warm: false }))}" alt="${escapeHtml(a.title)}" loading="lazy">
+          ${has3d ? '<span class="t3d">3D</span>' : ''}
           <span class="tnum">${String(realIdx + 1).padStart(2, '0')}</span>
         </button>`;
       }).join('')}
       ${totalPages > 1 ? `<button class="arch-page-btn" type="button" data-tp="1" aria-label="下一页">›</button>` : ''}
     `;
     thumbsBar.querySelectorAll('[data-id]').forEach(b => b.addEventListener('click', () => {
-      activeId = b.dataset.id; stageMode = 'turntable'; playTick(820, 0.025); renderActive(true);
+      activeId = b.dataset.id; stageMode = 'turntable'; playTick(820, 0.025); renderActive();
     }));
     thumbsBar.querySelectorAll('[data-tp]').forEach(b => b.addEventListener('click', () => {
       thumbPage = (thumbPage + Number(b.dataset.tp) + totalPages) % totalPages;
       activeId = list[thumbPage * PER_PAGE]?.id || '';
       stageMode = 'turntable';
-      renderActive(false);
+      renderActive();
     }));
   };
-
-  const kickTurn = () => {
-    if (rafTurn || store.settings.reducedMotion || document.hidden || stageMode !== 'turntable') return;
-    rafTurn = requestAnimationFrame(stepTurn);
-  };
-  const stepTurn = () => {
-    rafTurn = 0;
-    if (!dragging && stageMode === 'turntable') {
-      yaw += vyaw; pitch += vpitch;
-      vyaw *= 0.9; vpitch *= 0.9;
-      pitch = Math.max(-22, Math.min(22, pitch));
-      yaw = ((yaw + 180) % 360 + 360) % 360 - 180;
-    }
-    applyTurntable();
-    if (dragging || Math.abs(vyaw) > 0.06 || Math.abs(vpitch) > 0.06) kickTurn();
-  };
-
-  stage.addEventListener('pointerdown', e => {
-    if (store.settings.reducedMotion || stageMode !== 'turntable') return;
-    dragging = true; lastX = e.clientX; lastY = e.clientY; vyaw = 0; vpitch = 0;
-    try { stage.setPointerCapture?.(e.pointerId); } catch {}
-    kickTurn();
-  });
-  stage.addEventListener('pointermove', e => {
-    if (store.settings.reducedMotion || store.parallax <= 0 || stageMode !== 'turntable') return;
-    if (dragging) {
-      const dx = e.clientX - lastX, dy = e.clientY - lastY;
-      lastX = e.clientX; lastY = e.clientY;
-      vyaw = dx * 0.32; vpitch = -dy * 0.22;
-      yaw += vyaw; pitch = Math.max(-22, Math.min(22, pitch + vpitch));
-      applyTurntable();
-    } else if (stageRect.width > 0) {
-      const nx = ((e.clientX - stageRect.left) / stageRect.width - 0.5) * 2;
-      const ny = ((e.clientY - stageRect.top) / stageRect.height - 0.5) * 2;
-      yaw = nx * 14 * store.parallax;
-      pitch = -ny * 9 * store.parallax;
-      applyTurntable();
-    }
-  });
-  const endDrag = () => { dragging = false; kickTurn(); };
-  stage.addEventListener('pointerup', endDrag);
-  stage.addEventListener('pointercancel', endDrag);
 
   container.querySelector('#aBackHome').addEventListener('click', () => navigate('/home'));
   container.querySelector('#aToSphere').addEventListener('click', () => navigate('/sphere'));
   container.querySelector('#aLocBtn').addEventListener('click', () => navigate('/route'));
-  fanBtn.addEventListener('click', () => {
-    const { item } = getActiveItem(); if (!item) return;
-    stageMode = stageMode === 'explode' ? 'turntable' : 'explode';
-    playTick(stageMode === 'explode' ? 920 : 680, 0.03);
-    renderVisual(item);
+  container.querySelector('#aReadBtn').addEventListener('click', () => {
+    const { item } = getActiveItem(); if (item) openStoryReader(item);
   });
   sixBtn.addEventListener('click', () => {
     const { item } = getActiveItem(); if (!item) return;
@@ -423,45 +334,44 @@ export async function renderArchiveView(container, { param, query, navigate }) {
     playTick(stageMode === 'sixview' ? 920 : 680, 0.03);
     renderVisual(item);
   });
-
   container.querySelector('#aNewBtn').addEventListener('click', () => {
     adminMenu.open = false;
-    openActivityEditor(null, saved => { all = store.activities; activeId = saved?.id || ''; stageMode = 'turntable'; renderFilters(); renderActive(true); });
+    openActivityEditor(null, saved => { all = store.activities; activeId = saved?.id || ''; stageMode = 'turntable'; renderFilters(); renderActive(); });
   });
   container.querySelector('#aEditBtn').addEventListener('click', () => {
     adminMenu.open = false;
     const { item } = getActiveItem(); if (!item) return;
-    openActivityEditor(item, saved => { all = store.activities; activeId = saved?.id || item.id; renderFilters(); renderActive(false); });
+    openActivityEditor(item, saved => { all = store.activities; activeId = saved?.id || item.id; renderFilters(); renderActive(); });
   });
   container.querySelector('#aDelBtn').addEventListener('click', async () => {
     adminMenu.open = false;
     const { item } = getActiveItem(); if (!item) return;
-    const ok = await confirmDialog(`确定删除活动「${item.title}」吗？`, '删除活动确认');
-    if (!ok) return;
+    if (!await confirmDialog(`确定删除活动「${item.title}」吗？`, '删除活动确认')) return;
     try {
       await deleteActivity(item.id);
       all = store.activities; activeId = ''; stageMode = 'turntable'; toast('活动已删除');
-      renderFilters(); renderActive(true);
+      renderFilters(); renderActive();
     } catch (err) { toast(err.message || '删除失败'); }
   });
 
+  const onResize = () => activeGlb?.resize?.();
   const onKey = e => {
-    if (e.target?.matches?.('input,textarea,select')) return;
+    if (activeReader || e.target?.matches?.('input,textarea,select')) return;
     const { idx, list } = getActiveItem();
     if (!list.length) return;
-    if (e.key === 'ArrowRight') { activeId = list[(idx + 1) % list.length].id; stageMode = 'turntable'; renderActive(true); }
-    else if (e.key === 'ArrowLeft') { activeId = list[(idx - 1 + list.length) % list.length].id; stageMode = 'turntable'; renderActive(true); }
+    if (e.key === 'ArrowRight') { activeId = list[(idx + 1) % list.length].id; stageMode = 'turntable'; renderActive(); }
+    else if (e.key === 'ArrowLeft') { activeId = list[(idx - 1 + list.length) % list.length].id; stageMode = 'turntable'; renderActive(); }
   };
+  window.addEventListener('resize', onResize, { passive: true });
   window.addEventListener('keydown', onKey);
-  window.addEventListener('resize', refreshRect, { passive: true });
 
   renderFilters();
-  renderActive(false);
+  renderActive();
 
   return () => {
-    cancelAnimationFrame(rafTurn);
-    cancelAnimationFrame(rafDissolve);
+    cleanupGlb();
+    activeReader?.close?.();
+    window.removeEventListener('resize', onResize);
     window.removeEventListener('keydown', onKey);
-    window.removeEventListener('resize', refreshRect);
   };
 }

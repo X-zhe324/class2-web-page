@@ -153,6 +153,8 @@ body.is-dark .tb-icon-btn:hover { color: var(--accent-bright); background: rgba(
 
 /* ================== BUTTONS ================== */
 .btn-accent, .btn-dark, .btn-outline, .btn-danger {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -165,15 +167,30 @@ body.is-dark .tb-icon-btn:hover { color: var(--accent-bright); background: rgba(
   white-space: nowrap;
   transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), background 0.2s, border-color 0.2s;
 }
+.btn-accent::after, .btn-dark::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(111deg, transparent 25%, rgba(255, 255, 255, 0.22) 44%, rgba(255, 255, 255, 0.48) 48%, transparent 60%);
+  transform: translateX(-125%);
+}
+@media (hover: hover) {
+  .btn-accent:hover:not(:disabled)::after, .btn-dark:hover:not(:disabled)::after {
+    transform: translateX(125%);
+    transition: transform 0.56s var(--ease) 0.05s;
+  }
+}
 .btn-sm { padding: 7px 12px; font-size: 12px; gap: 6px; }
 .btn-accent {
   background: var(--accent);
   color: var(--accent-ink);
   border-color: var(--accent);
+  clip-path: var(--cut-action);
   box-shadow: 0 8px 20px rgba(30, 111, 235, 0.20);
 }
 .btn-accent:hover:not(:disabled) { transform: translateY(-2px); background: #185ED1; box-shadow: 0 12px 26px rgba(30, 111, 235, 0.28); }
-.btn-dark { background: #14181F; color: #F4F7FA; }
+.btn-dark { background: #14181F; color: #F4F7FA; clip-path: var(--cut-action); }
 .btn-dark:hover:not(:disabled) { transform: translateY(-2px); background: #242E3C; }
 .btn-outline {
   background: rgba(255, 255, 255, 0.62);

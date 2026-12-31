@@ -16,7 +16,8 @@ export function openGuideModal() {
       <div class="shortcut-row"><span>关闭弹窗 / 退出当前面板</span><span class="keycap">Esc</span></div>
       <p style="margin:18px 0 0;font-size:11.5px;line-height:1.75;color:rgba(233,238,245,0.74)">
         <strong>非官方声明：</strong>${CONFIG.unofficialNotice}。<br>
-        本站 3D 地标与工业资产均由 Blender 5.2 Cycles PBR 原创烘焙；59 位同学在未获班级同意前强制以呼号占位（<code>UNIT-01..59</code>），前端已硬禁用占位态写接口。
+        本站三地标主视觉为原创高精生图五角度序列；59 位同学在未获班级同意前强制以呼号占位（<code>UNIT-01..59</code>），前端已硬禁用占位态写接口。<br>
+        <span style="opacity:.8"><strong>开源许可（MIT / GSAP）：</strong>动效与弹簧/底片/悬吊算法代码改编自 Yhmx6/YHMX（MIT License, © 2026 YHMX，未复制任何 CC BY-NC 图片/字体/音频）并集成 GSAP 3.15.1 本地 vendor；详见 <code>/app/THIRD_PARTY_NOTICES.txt</code>。</span>
       </p>
     </div>
     <div class="guide-right">

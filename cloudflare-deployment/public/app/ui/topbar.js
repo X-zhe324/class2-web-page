@@ -101,7 +101,7 @@ export function mountTopbar(navigate) {
 }
 
 export function updateTopbarActive(routePath) {
-  const darkRoutes = ['/nav', '/sphere', '/gallery'];
+  const darkRoutes = ['/nav', '/gallery'];
   document.body.classList.toggle('is-dark', darkRoutes.includes(routePath));
   document.body.classList.toggle('is-archive-route', routePath === '/archive');
   const mapActive = ['/sphere', '/archive', '/notes', '/profile'].includes(routePath)

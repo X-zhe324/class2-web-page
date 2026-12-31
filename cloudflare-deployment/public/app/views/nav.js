@@ -4,6 +4,7 @@
  */
 import { CONFIG } from '../config.js';
 import { store, playTick } from '../store.js';
+import { getGsap } from '../kinetics.js';
 
 function polar(r, deg) {
   const rad = (deg - 90) * Math.PI / 180;
@@ -115,22 +116,26 @@ export function renderNavView(container, { navigate }) {
   const setIdx = i => {
     activeIdx = (i + items.length) % items.length;
     const it = items[activeIdx];
+    const gsap = getGsap();
     svg.querySelectorAll('.nav-sector').forEach((g, idx) => {
       const on = idx === activeIdx;
       g.classList.toggle('active', on);
-      if (on && !store.settings.reducedMotion) {
-        const dx = Number(g.dataset.ux) * 8;
-        const dy = Number(g.dataset.uy) * 8;
-        g.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
-      } else {
-        g.style.transform = 'none';
-      }
+      const tx = on && !store.settings.reducedMotion ? Number(g.dataset.ux) * 9 : 0;
+      const ty = on && !store.settings.reducedMotion ? Number(g.dataset.uy) * 9 : 0;
+      if (gsap) gsap.to(g, { x: tx, y: ty, duration: 0.34, ease: on ? 'back.out(1.6)' : 'power2.out', overwrite: 'auto' });
+      else g.style.transform = on ? `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px)` : 'none';
     });
     mGrid.querySelectorAll('.nav-m-tile').forEach((b, idx) => b.classList.toggle('active', idx === activeIdx));
     const ptr = svg.querySelector('#v2NavPointer');
     const outer = svg.querySelector('#v2NavOuterRing');
-    if (ptr) ptr.style.transform = `rotate(${activeIdx * 60 + 30}deg)`;
-    if (outer && !store.settings.reducedMotion) outer.style.transform = `rotate(${-activeIdx * 24}deg)`;
+    if (ptr) {
+      if (gsap) gsap.to(ptr, { rotation: activeIdx * 60 + 30, transformOrigin: '0 0', duration: 0.38, ease: 'back.out(1.3)', overwrite: 'auto' });
+      else ptr.style.transform = `rotate(${activeIdx * 60 + 30}deg)`;
+    }
+    if (outer && !store.settings.reducedMotion) {
+      if (gsap) gsap.to(outer, { rotation: -activeIdx * 24, transformOrigin: '0 0', duration: 0.52, ease: 'power3.out', overwrite: 'auto' });
+      else outer.style.transform = `rotate(${-activeIdx * 24}deg)`;
+    }
     container.querySelector('#v2NavIdx').textContent = `0${activeIdx + 1} / CS·2`;
     container.querySelector('#v2NavTitle').textContent = it.label;
     container.querySelector('#v2NavEn').textContent = it.short;

@@ -19,7 +19,7 @@ export const CONFIG = {
   useRealRoster: false,
   showRealMemberPhotos: false,
 
-  // Three verified USTC landmarks rendered via Blender 5.2.2 Cycles PBR + HDRI + 3-point lighting
+  // Three verified clean USTC landmarks driven by Depth Anything V2 RG16 2.5D WebGL parallax
   campuses: [
     {
       id: 'northgate',
@@ -31,10 +31,25 @@ export const CONFIG = {
       hero: '/assets/renders/hero-01-northgate.webp',
       hero2x: '/assets/renders/hero-01-northgate@2x.webp',
       still: '/assets/renders/still-northgate.webp',
-      turntableDir: '/assets/renders/turntable/northgate',
-      turntableFrames: 31,
+      depthColor: '/assets/renders/depth/northgate_color.webp',
+      depthMap: '/assets/renders/depth/northgate_depth_rg16.png',
+      pivotDepth: 0.5047,
+      framing: { modelScale: 1.16, modelOffsetX: 0.04, modelOffsetY: -0.02 },
+      aliveMode: 'sakura',
+      living: {
+        sakuraZones: [
+          { u: 0.44, v: 0.35, d: 0.4032 },
+          { u: 0.755, v: 0.42, d: 0.5262 },
+        ],
+        shimmer: { u: 0.56, v: 0.595, d: 0.4256 },
+      },
+      anchors: [
+        { u: 0.56, v: 0.518, d: 0.6594, dx: 46, dy: -44, label: '北门牌匾', sub: 'USTC LINTEL', accent: 'blue' },
+        { u: 0.545, v: 0.675, d: 0.5497, dx: -44, dy: 34, label: '中轴门道', sub: 'MAIN AXIS', accent: 'blue' },
+        { u: 0.765, v: 0.465, d: 0.57, dx: -38, dy: -36, label: '关山樱廊', sub: 'SAKURA AVE', accent: 'sakura' },
+      ],
       mapPos: { left: '22%', top: '26%' },
-      desc: '四门垛一横梁三门格局的暖米黄旧水泥校门，老紫藤盘绕，玉泉北路关山樱粉廊中点缀 3 株稀缺御衣黄绿樱。',
+      desc: '四门垛一横梁三门格局的暖米白旧水泥校门，老紫藤盘绕，玉泉北路关山樱粉廊与御衣黄绿樱交织。',
     },
     {
       id: 'ruziniu',
@@ -46,8 +61,23 @@ export const CONFIG = {
       hero: '/assets/renders/hero-02-ruziniu.webp',
       hero2x: '/assets/renders/hero-02-ruziniu@2x.webp',
       still: '/assets/renders/still-ruziniu.webp',
-      turntableDir: '/assets/renders/turntable/ruziniu',
-      turntableFrames: 17,
+      depthColor: '/assets/renders/depth/ruziniu_color.webp',
+      depthMap: '/assets/renders/depth/ruziniu_depth_rg16.png',
+      pivotDepth: 0.6385,
+      framing: { modelScale: 1.16, modelOffsetX: 0.14, modelOffsetY: -0.015 },
+      aliveMode: 'birds',
+      living: {
+        perches: [
+          { id: 'globe', u: 0.498, v: 0.12, d: 0.4849, delay: '0s', dur: '11s' },
+          { id: 'bull-front', u: 0.415, v: 0.375, d: 0.6397, delay: '-3.8s', dur: '13s' },
+          { id: 'bull-rear', u: 0.605, v: 0.358, d: 0.5369, delay: '-7.2s', dur: '12.5s' },
+        ],
+      },
+      anchors: [
+        { u: 0.498, v: 0.285, d: 0.7388, dx: 56, dy: -32, label: '白模球体', sub: 'WHITE GLOBE', accent: 'blue' },
+        { u: 0.445, v: 0.445, d: 0.7778, dx: -52, dy: -26, label: '双牛雕塑', sub: 'RUZINIU', accent: 'blue' },
+        { u: 0.498, v: 0.775, d: 0.719, dx: 54, dy: 12, label: '花岗岩基座', sub: 'PLINTH', accent: 'sakura' },
+      ],
       mapPos: { left: '50%', top: '69%' },
       desc: '东区郭沫若路南侧开阔草坪，哑光白色水泥双牛推球雕塑，基座刻「孺子牛」与「七八级同学献」。',
     },
@@ -61,12 +91,49 @@ export const CONFIG = {
       hero: '/assets/renders/hero-03-yexihu.webp',
       hero2x: '/assets/renders/hero-03-yexihu@2x.webp',
       still: '/assets/renders/still-yexihu.webp',
-      turntableDir: '/assets/renders/turntable/yexihu',
-      turntableFrames: 17,
+      depthColor: '/assets/renders/depth/yexihu_color.webp',
+      depthMap: '/assets/renders/depth/yexihu_depth_rg16.png',
+      pivotDepth: 0.4271,
+      framing: { modelScale: 1.18, modelOffsetX: 0.13, modelOffsetY: -0.015 },
+      aliveMode: 'swans',
+      living: {
+        swans: [
+          { id: 'left', u: 0.345, v: 0.645, d: 0.5337, dir: 1, dur: '16s', delay: '0s', scale: 0.92 },
+          { id: 'right', u: 0.675, v: 0.655, d: 0.5602, dir: -1, dur: '18s', delay: '-6s', scale: 0.84 },
+        ],
+        glints: [
+          { u: 0.31, v: 0.61, d: 0.50 },
+          { u: 0.37, v: 0.66, d: 0.54 },
+          { u: 0.40, v: 0.60, d: 0.48 },
+          { u: 0.62, v: 0.63, d: 0.52 },
+          { u: 0.66, v: 0.67, d: 0.56 },
+          { u: 0.72, v: 0.63, d: 0.53 },
+          { u: 0.71, v: 0.44, d: 0.34 },
+        ],
+      },
+      anchors: [
+        { u: 0.496, v: 0.365, d: 0.2131, dx: 48, dy: -36, label: '一心亭', sub: 'PAVILION', accent: 'blue' },
+        { u: 0.455, v: 0.545, d: 0.4146, dx: -44, dy: 28, label: '九曲木桥', sub: 'ZIGZAG BRIDGE', accent: 'blue' },
+        { u: 0.68, v: 0.585, d: 0.4502, dx: 44, dy: -22, label: '黑天鹅湾', sub: 'SWAN COVE', accent: 'sakura' },
+      ],
       mapPos: { left: '78%', top: '28%' },
-      desc: '镜面湖水中立起金红水杉，深棕原木九曲桥连通湖心一心亭，黑天鹅与临湖小屋映照西区图书馆。',
+      desc: '镜面湖水中立起水杉，深棕原木九曲桥连通湖心一心亭，黑天鹅与临湖树影映照西区校园。',
     },
   ],
+
+  // Compressed real 3D GLB models for Archive (ONLY high-confidence identified Hyper3D assets; null = awaiting model)
+  sceneModels: {
+    welcome: '/assets/models/welcome.glb',
+    autumn: null,
+    basketball: '/assets/models/basketball.glb',
+    winter: null,
+    study: null,
+    books: null,
+    campus: null,
+    friends: null,
+    garden: null,
+    lights: '/assets/models/lights.glb',
+  },
 
   // 10 dark-studio Cycles PBR object renders mapped by scene slug
   sceneObjects: {

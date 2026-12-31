@@ -151,3 +151,58 @@
   user-select: none;
 }
 body.is-dark .watermark-right { color: rgba(255, 255, 255, 0.07); }
+
+/* Diagonal .cut-band route wipe overlay (adapted from YHMX src/motion.css, MIT) */
+.route-wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  pointer-events: none;
+  overflow: hidden;
+  display: none;
+}
+.route-wipe.active { display: block; }
+.cut-band {
+  position: absolute;
+  left: -35%;
+  top: -32%;
+  width: min(22vw, 310px);
+  height: 164%;
+  transform: skewX(-11deg);
+  background: linear-gradient(90deg, #13171E 0 3%, #1E6FEB 3% 24%, #13171E 24% 26%, #EDF0F3 26% 28%, #1E6FEB 28% 88%, #13171E 88% 98%, #2E9BFF 98%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  color: #FFFFFF;
+  box-shadow: 0 0 28px rgba(19, 23, 30, 0.28);
+}
+.cut-band::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, rgba(19, 23, 30, 0.52) 1px, transparent 1.3px) 0 0 / 5px 5px;
+  -webkit-mask-image: linear-gradient(90deg, transparent 35%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 35%, #000 100%);
+}
+.cut-band::after {
+  content: '';
+  position: absolute;
+  left: 6%;
+  top: 0;
+  bottom: 0;
+  width: 10%;
+  background: repeating-linear-gradient(-46deg, #13171E 0 5px, transparent 5px 9px);
+}
+.cut-code {
+  position: relative;
+  z-index: 1;
+  left: 8%;
+  writing-mode: vertical-rl;
+  font-family: var(--font-display);
+  font-size: clamp(24px, 3vw, 42px);
+  letter-spacing: 0.08em;
+  color: #FFFFFF;
+  white-space: nowrap;
+}

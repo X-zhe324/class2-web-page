@@ -55,6 +55,14 @@
   --font-mono: 'JetBrains Mono', 'Consolas', 'Cascadia Mono', monospace;
 
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-snap: cubic-bezier(0.19, 0.95, 0.2, 1.22);
+  --ease-settle: cubic-bezier(0.18, 0.76, 0.19, 1.1);
+  --ease-bounce: cubic-bezier(0.18, 1.48, 0.32, 1);
+  --ease-glide: cubic-bezier(0.16, 0.92, 0.22, 1);
+  /* Chamfered industrial panel cuts (adapted from YHMX Field Terminal, MIT) */
+  --cut-action: polygon(0 0, 100% 0, 100% 72%, 92% 100%, 0 100%);
+  --cut-tool: polygon(0 0, 100% 0, 100% 78%, 78% 100%, 0 100%);
+  --cut-tab: polygon(0 0, 100% 0, 100% 77%, calc(100% - 8px) 100%, 0 100%);
   --dur-fast: 0.2s;
   --dur-mid: 0.45s;
   --dur-slow: 0.7s;

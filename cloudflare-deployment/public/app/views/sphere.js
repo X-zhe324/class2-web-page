@@ -365,7 +365,7 @@ export async function renderSphereView(container, { navigate }) {
   container.querySelector('#spToneBtn').addEventListener('click', e => {
     sphereTone = sphereTone === 'blue' ? 'warm' : 'blue';
     spRoot.dataset.sphereTheme = sphereTone;
-    e.currentTarget.textContent = sphereTone === 'warm' ? '工业蓝黑' : '暖色回忆';
+    e.currentTarget.textContent = sphereTone === 'warm' ? '科大蓝学术' : '暖色回忆';
     renderSphere();
   });
   container.querySelector('#spMenuBtn').addEventListener('click', () => {

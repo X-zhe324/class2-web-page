@@ -5,11 +5,11 @@
     "file2x": "hero-01-northgate@2x.webp",
     "w1": 960,
     "h1": 540,
-    "bytes1x": 42428,
+    "bytes1x": 43518,
     "q1": 82,
     "w2": 1920,
     "h2": 1080,
-    "bytes2x": 76422,
+    "bytes2x": 121770,
     "q2": 80
   },
   "still-northgate": {
@@ -18,11 +18,11 @@
     "file2x": "still-northgate@2x.webp",
     "w1": 960,
     "h1": 540,
-    "bytes1x": 44940,
+    "bytes1x": 43518,
     "q1": 82,
     "w2": 1920,
     "h2": 1080,
-    "bytes2x": 84386,
+    "bytes2x": 121770,
     "q2": 80
   },
   "hero-02-ruziniu": {
@@ -31,11 +31,11 @@
     "file2x": "hero-02-ruziniu@2x.webp",
     "w1": 960,
     "h1": 540,
-    "bytes1x": 44108,
+    "bytes1x": 41668,
     "q1": 82,
     "w2": 1920,
     "h2": 1080,
-    "bytes2x": 86706,
+    "bytes2x": 121532,
     "q2": 80
   },
   "still-ruziniu": {
@@ -44,11 +44,11 @@
     "file2x": "still-ruziniu@2x.webp",
     "w1": 960,
     "h1": 540,
-    "bytes1x": 37602,
+    "bytes1x": 41668,
     "q1": 82,
     "w2": 1920,
     "h2": 1080,
-    "bytes2x": 71238,
+    "bytes2x": 121532,
     "q2": 80
   },
   "hero-03-yexihu": {
@@ -57,11 +57,11 @@
     "file2x": "hero-03-yexihu@2x.webp",
     "w1": 960,
     "h1": 540,
-    "bytes1x": 56734,
+    "bytes1x": 52404,
     "q1": 82,
     "w2": 1920,
     "h2": 1080,
-    "bytes2x": 107160,
+    "bytes2x": 151958,
     "q2": 80
   },
   "still-yexihu": {
@@ -70,11 +70,11 @@
     "file2x": "still-yexihu@2x.webp",
     "w1": 960,
     "h1": 540,
-    "bytes1x": 53828,
+    "bytes1x": 52404,
     "q1": 82,
     "w2": 1920,
     "h2": 1080,
-    "bytes2x": 104186,
+    "bytes2x": 151958,
     "q2": 80
   },
   "campus-route-map": {
@@ -83,12 +83,12 @@
     "file2x": "campus-route-map@2x.webp",
     "w1": 960,
     "h1": 540,
-    "bytes1x": 7876,
-    "q1": 82,
+    "bytes1x": 23166,
+    "q1": 84,
     "w2": 1920,
     "h2": 1080,
-    "bytes2x": 18100,
-    "q2": 80
+    "bytes2x": 46836,
+    "q2": 82
   },
   "terminal-printer": {
     "kind": "obj",

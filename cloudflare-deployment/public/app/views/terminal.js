@@ -1,6 +1,8 @@
 /**
- * Class Terminal — Perforated tooth divider, Blender 5.2 Cycles PBR Thermal Recorder LOG,
- * angled folder tabs, hairline borderless log list, honest v1 local note copy (Claude P1-26).
+ * Class Terminal (打字机终端)
+ * IME-safe keystroke listener adapted from YHMX · Field Terminal src/journal/keystrokes.js (MIT License, Copyright (c) 2026 YHMX).
+ * Drives a live printhead carriage indicator, animated thermal paper feed strip, LED strike pulse,
+ * and optional mechanical tick SFX while keeping localStorage CRUD / JSON backup intact.
  */
 import { CONFIG } from '../config.js';
 import { openDialog, confirmDialog, toast, escapeHtml } from '../ui/dialog.js';
@@ -21,6 +23,35 @@ function saveLogs(list) {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch {}
 }
 
+// IME-safe keystroke action emitter (from YHMX src/journal/keystrokes.js, MIT)
+function listenToKeys(field, act) {
+  let composing = false, awaitingCommit = false, commit = 0;
+  const count = value => {
+    if (!value) return 1;
+    if (value.length > 12) return 6;
+    const n = Array.from(value).length;
+    return n === 1 ? 1 : n === 2 ? 2 : n <= 4 ? 3 : 6;
+  };
+  const finish = () => { clearTimeout(commit); awaitingCommit = false; };
+  field.addEventListener('compositionstart', () => { composing = true; finish(); });
+  field.addEventListener('compositionend', e => {
+    composing = false;
+    if (!e.data) return;
+    const steps = count(e.data);
+    awaitingCommit = true;
+    commit = window.setTimeout(() => { awaitingCommit = false; act('strike', steps); }, 0);
+  });
+  field.addEventListener('input', e => {
+    if (composing || e.isComposing) return;
+    const type = e.inputType || '';
+    if (awaitingCommit) finish();
+    if (type === 'insertLineBreak' || type === 'insertParagraph') act('line', 1);
+    else if (type.startsWith('delete') || type === 'historyUndo') act('back', 1);
+    else if (type === 'insertFromPaste' || type === 'insertFromDrop') act('strike', 6);
+    else act('strike', count(e.data));
+  });
+}
+
 export function renderTerminalView(container, { navigate }) {
   let logs = loadLogs();
   let tag = '随记';
@@ -28,23 +59,28 @@ export function renderTerminalView(container, { navigate }) {
   let searchQ = '';
   let editingId = null;
   let twTimer = 0;
+  let carriageCol = 0;
+  let ledTimer = 0;
 
   container.innerHTML = `
-    <section class="terminal-view dot-grid" aria-label="班级终端">
+    <section class="terminal-view dot-grid" aria-label="打字机终端">
       <aside class="term-left">
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:relative;z-index:3">
           <button class="btn-outline btn-sm" type="button" id="tmBackHome">← 返回总览</button>
-          <span class="mono" style="font-size:10px;color:var(--ink-soft)">TERMINAL // LOCAL</span>
+          <span class="mono" style="font-size:10px;color:var(--ink-soft)">TERMINAL // TYPEWRITER</span>
         </div>
         <div class="term-giant-log" aria-hidden="true">LOG</div>
         <div class="term-printer-wrap">
+          <div class="term-carriage-rail" aria-hidden="true">
+            <span class="term-carriage-head" id="tmCarriage"></span>
+          </div>
           <img src="/assets/renders/terminal-printer.webp" srcset="/assets/renders/terminal-printer.webp 1x, /assets/renders/terminal-printer@2x.webp 2x" alt="CS·2 工业日志记录机">
           <div id="tmSlipSlot" style="width:100%"></div>
         </div>
         <div>
           <div class="term-typewriter" id="tmTypewriter" aria-live="off"></div>
           <div class="term-status-row" style="margin-top:10px">
-            <span class="term-led"><i></i>LOCALSTORAGE · OFFLINE SAFE</span>
+            <span class="term-led" id="tmLed"><i id="tmLedDot"></i>LOCALSTORAGE · IME TYPEWRITER</span>
             <button class="btn-outline btn-sm" type="button" id="tmGuideBtn">设置</button>
           </div>
         </div>
@@ -57,9 +93,9 @@ export function renderTerminalView(container, { navigate }) {
               <button class="term-tag-btn active" type="button" data-tag="随记">随记</button>
               <button class="term-tag-btn" type="button" data-tag="想法">想法</button>
             </div>
-            <span class="mono" style="font-size:9.5px;color:var(--ink-soft)">仅保存在本机浏览器 · 私人随记</span>
+            <span class="mono" style="font-size:9.5px;color:var(--ink-soft)">打字联动纸带与打印头 · 仅存于本机</span>
           </div>
-          <textarea class="hud-textarea" id="tmInput" rows="4" maxlength="${MAX_LEN}" placeholder="写下今天的记录或想法（v1 本地随记，仅存于本机）"></textarea>
+          <textarea class="hud-textarea" id="tmInput" rows="4" maxlength="${MAX_LEN}" placeholder="写下今天的记录或想法（键入时左侧打印头与状态灯联动）"></textarea>
           <div class="term-composer-foot">
             <span class="mono" style="font-size:10px;color:var(--ink-soft)" id="tmCount">0 / ${MAX_LEN}</span>
             <div style="display:flex;gap:8px">
@@ -95,8 +131,25 @@ export function renderTerminalView(container, { navigate }) {
   const totalEl = container.querySelector('#tmTotal');
   const submitBtn = container.querySelector('#tmSubmit');
   const cancelBtn = container.querySelector('#tmCancelEdit');
+  const carriage = container.querySelector('#tmCarriage');
+  const ledDot = container.querySelector('#tmLedDot');
 
   const updateCount = () => { countEl.textContent = `${input.value.length} / ${MAX_LEN}`; };
+
+  const pulseCarriage = (kind, steps) => {
+    if (kind === 'line') carriageCol = 0;
+    else if (kind === 'back') carriageCol = Math.max(0, carriageCol - steps);
+    else carriageCol = (carriageCol + steps) % 28;
+    if (carriage) carriage.style.left = `${(carriageCol / 28) * 90 + 2}%`;
+    if (ledDot) {
+      ledDot.classList.add('strike');
+      clearTimeout(ledTimer);
+      ledTimer = window.setTimeout(() => ledDot.classList.remove('strike'), 120);
+    }
+    if (kind === 'strike') playTick(1120 + (carriageCol % 5) * 45, 0.012);
+    else if (kind === 'line') playTick(620, 0.028);
+  };
+  listenToKeys(input, pulseCarriage);
 
   const renderList = () => {
     totalEl.textContent = String(logs.length);
@@ -170,6 +223,7 @@ export function renderTerminalView(container, { navigate }) {
     if (slipSlot) {
       slipSlot.innerHTML = `<div class="term-slip"><strong>PRINT OK</strong> · [${escapeHtml(tag)}] ${escapeHtml(text.slice(0, 26))}${text.length > 26 ? '…' : ''}</div>`;
     }
+    carriageCol = 0; if (carriage) carriage.style.left = '2%';
     input.value = ''; updateCount(); playTick(1080, 0.04); renderList();
   });
 
@@ -225,5 +279,5 @@ export function renderTerminalView(container, { navigate }) {
   });
 
   renderList();
-  return () => clearTimeout(twTimer);
+  return () => { clearTimeout(twTimer); clearTimeout(ledTimer); };
 }
