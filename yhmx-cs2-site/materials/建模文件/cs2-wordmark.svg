@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="496" height="100" viewBox="0 0 496 100" fill="#161718" fill-rule="evenodd">
+  <!-- Bold industrial geometric C -->
+  <path d="M132 37H95Q90 22 68 22Q37 22 37 50Q37 78 68 78Q89 78 95 62H132Q127 100 67 100Q0 100 0 50Q0 0 67 0Q127 0 132 37Z"/>
+  <!-- Bold industrial geometric S -->
+  <path d="M279 31H243Q242 20 217 20Q195 20 195 28Q195 35 227 39Q282 45 282 69Q282 100 218 100Q156 100 153 66H191Q194 79 219 79Q244 79 244 71Q244 64 216 61Q157 55 157 31Q157 0 218 0Q276 0 279 31Z"/>
+  <!-- Centered geometric dot -->
+  <path d="M308 35H342V65H308Z"/>
+  <!-- Bold industrial geometric 2 -->
+  <path d="M368 33H403Q404 21 431 21Q455 21 455 33Q455 42 438 50L368 79V100H495V77H422L457 62Q493 48 493 29Q493 0 431 0Q372 0 368 33Z"/>
+</svg>

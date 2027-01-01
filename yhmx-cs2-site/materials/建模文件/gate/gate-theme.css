@@ -1,0 +1,24 @@
+/* Subtle wide-gate adjustments layered after library-theme.css */
+#home:is([data-shape=desk],[data-shape=wide]) .diorama{
+  mask-image:linear-gradient(94deg,transparent 0%,#0000 12%,#0007 22%,#000 32%,#000 100%),
+             linear-gradient(180deg,transparent 0%,#000 6%,#000 92%,transparent 100%);
+  -webkit-mask-composite:source-in;
+  mask-composite:intersect;
+}
+#home.sliced .scene-viewport .diorama{mask:none}
+.station-letter{
+  opacity:.07;
+  left:66.5%;
+  top:6.5%;
+}
+#home[data-mode=ink] .station-letter{opacity:.11}
+#home:not(.sliced,.mapped) .heliograph{
+  left:66.0%;
+  top:43.5%;
+  width:min(54vw,78vh);
+}
+.lib-orbit{
+  left:65.5%;
+  top:49.5%;
+  width:min(70vw,100vh);
+}
