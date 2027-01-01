@@ -1,0 +1,24 @@
+/* Subtle Ruziniu sculpture framing overrides layered after library-theme.css */
+#home:is([data-shape=desk],[data-shape=wide]) .diorama{
+  mask-image:linear-gradient(96deg,transparent 0%,#0000 14%,#0007 24%,#000 35%,#000 100%),
+             linear-gradient(180deg,transparent 0%,#000 6%,#000 92%,transparent 100%);
+  -webkit-mask-composite:source-in;
+  mask-composite:intersect;
+}
+#home.sliced .scene-viewport .diorama{mask:none}
+.station-letter{
+  opacity:.075;
+  left:67.5%;
+  top:5.5%;
+}
+#home[data-mode=ink] .station-letter{opacity:.12}
+#home:not(.sliced,.mapped) .heliograph{
+  left:67.0%;
+  top:42.5%;
+  width:min(54vw,78vh);
+}
+.lib-orbit{
+  left:67.0%;
+  top:49.0%;
+  width:min(68vw,98vh);
+}
