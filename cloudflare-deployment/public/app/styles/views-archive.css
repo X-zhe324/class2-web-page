@@ -1,0 +1,208 @@
+/* ================== DIAGONAL SPLIT ACTIVITY ARCHIVE ================== */
+.archive-view {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  background-color: var(--bg-light);
+  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* 480ms diagonal clip-path wipe entry */
+.arch-enter .arch-dark-pane { animation: archWipe 480ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.arch-enter .arch-seam-line { animation: archSeamIn 480ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.arch-enter .arch-stagger { animation: archStagger 420ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--st, 0) * 45ms + 90ms) both; }
+@keyframes archWipe {
+  from { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); }
+  to { clip-path: polygon(0 0, calc(var(--split-x) + var(--split-skew)) 0, calc(var(--split-x) - var(--split-skew)) 100%, 0 100%); }
+}
+@keyframes archSeamIn {
+  from { opacity: 0; transform: translateX(-28%); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes archStagger {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.arch-dark-pane {
+  position: absolute;
+  inset: 0;
+  background: var(--dark);
+  color: #E9EEF5;
+  clip-path: polygon(0 0, calc(var(--split-x) + var(--split-skew)) 0, calc(var(--split-x) - var(--split-skew)) 100%, 0 100%);
+  z-index: 2;
+  overflow: hidden;
+}
+.arch-seam-line {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: var(--accent-bright);
+  clip-path: polygon(
+    calc(var(--split-x) + var(--split-skew) - 2px) 0,
+    calc(var(--split-x) + var(--split-skew) + 2px) 0,
+    calc(var(--split-x) - var(--split-skew) + 2px) 100%,
+    calc(var(--split-x) - var(--split-skew) - 2px) 100%
+  );
+}
+.arch-head-badge { position: absolute; left: clamp(20px, 3vw, 44px); top: 76px; z-index: 7; color: #E9EEF5; }
+.arch-giant-num {
+  position: absolute; left: 5%; top: 14%; z-index: 1;
+  font-family: var(--font-display); font-size: clamp(180px, 24vw, 380px); line-height: 0.85;
+  color: rgba(255, 255, 255, 0.055); pointer-events: none; user-select: none;
+}
+.arch-stage {
+  position: absolute; left: 0; top: 0; bottom: 0; width: var(--split-x); z-index: 5;
+  display: grid; place-items: center; perspective: 1100px; cursor: grab;
+}
+.arch-stage:active { cursor: grabbing; }
+.arch-visual-slot { display: grid; place-items: center; width: 100%; height: 100%; position: relative; z-index: 2; padding: 80px 32px 64px; }
+.arch-reticle { position: absolute; width: min(440px, 72%); aspect-ratio: 1; pointer-events: none; opacity: 0.58; transition: opacity 0.25s; }
+.arch-obj-img {
+  position: relative; z-index: 2; width: min(500px, 80%); max-height: 62vh; object-fit: contain;
+  transition: transform 0.14s ease-out, opacity 0.25s ease; pointer-events: none;
+  filter: drop-shadow(0 28px 48px rgba(0, 0, 0, 0.52));
+}
+.arch-viewfinder {
+  position: relative; z-index: 2; width: min(440px, 74%); aspect-ratio: 3 / 2;
+  padding: 10px; border: 1px solid rgba(46, 155, 255, 0.72); background: rgba(16, 21, 29, 0.9);
+}
+.arch-viewfinder img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.arch-dissolve { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
+.arch-azel {
+  position: absolute; left: clamp(20px, 3vw, 44px); bottom: 26px; z-index: 6;
+  font-family: var(--font-mono); font-size: 9.5px; line-height: 1.75; letter-spacing: 0.12em; color: rgba(233, 238, 245, 0.65);
+}
+.arch-azel b { color: var(--accent-bright); }
+
+/* Clean editorial Story Reader media block + Six-View Blueprint (disassembly view removed) */
+.arch-reader-media { position: relative; background: #13171E; display: grid; place-items: center; overflow: hidden; }
+.arch-reader-media img { width: 100%; max-height: 54vh; object-fit: contain; display: block; }
+
+/* Real 3D GLB Canvas + Pending Wireframe + Full-Viewport Story Reader (Items 7 & 10) */
+.arch-glb-canvas { position: relative; z-index: 3; width: 100%; height: 100%; max-height: 70vh; display: block; cursor: grab; touch-action: none; }
+.arch-glb-canvas:active { cursor: grabbing; }
+.arch-model-pending {
+  position: relative; z-index: 3;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 28px 34px; border: 1px dashed rgba(46, 155, 255, 0.45);
+  background: rgba(16, 22, 32, 0.72); color: #DCE6F0; text-align: center;
+}
+.arch-model-pending strong { font-size: 11px; letter-spacing: 0.14em; color: #2E9BFF; }
+.arch-model-pending span { font-size: 13px; }
+.arch-model-pending code { color: #F472B6; font-family: var(--font-mono); }
+.arch-model-pending small { font-size: 11px; opacity: 0.68; }
+.arch-thumb .t3d { position: absolute; left: 2px; top: 2px; padding: 0 3px; background: #1E6FEB; color: #FFFFFF; font-family: var(--font-mono); font-size: 7.5px; font-weight: 700; }
+
+/* Full-Viewport Story Reader */
+.arch-fs-reader {
+  position: fixed; inset: 0; width: 100vw; height: 100dvh; z-index: 210;
+  background: #0F141C; color: #EDF0F3;
+  display: flex; flex-direction: column;
+}
+.afr-head {
+  height: 58px; padding: 0 clamp(16px, 3vw, 36px); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  border-bottom: 1px solid rgba(186, 208, 232, 0.18); background: #13171E;
+}
+.afr-body {
+  flex: 1; min-height: 0;
+  display: grid; grid-template-columns: 1.5fr 1fr; gap: 0;
+}
+.afr-media {
+  display: grid; place-items: center; padding: clamp(16px, 3vw, 40px);
+  background: #0A0E14; overflow: hidden;
+}
+.afr-media img { max-width: 100%; max-height: calc(100dvh - 110px); object-fit: contain; display: block; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); }
+.afr-copy {
+  padding: clamp(24px, 4vw, 56px); display: flex; flex-direction: column; justify-content: center; gap: 16px;
+  border-left: 1px solid rgba(186, 208, 232, 0.14); overflow-y: auto;
+}
+.afr-copy h2 { margin: 0; font-size: clamp(24px, 3vw, 36px); font-weight: 800; }
+.afr-copy p { margin: 0; font-size: 15px; line-height: 1.9; color: rgba(237, 240, 243, 0.85); white-space: pre-wrap; }
+.afr-nav { display: flex; gap: 10px; margin-top: 12px; }
+@media (max-width: 767px) {
+  .afr-body { grid-template-columns: 1fr; grid-template-rows: 52% 48%; }
+  .afr-copy { border-left: 0; border-top: 1px solid rgba(186, 208, 232, 0.14); justify-content: flex-start; padding: 18px; }
+}
+
+.arch-inline-six { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: min(560px, 90%); }
+.arch-six-cell { border: 1px solid rgba(186, 208, 232, 0.22); background: rgba(22, 28, 38, 0.9); padding: 8px; text-align: center; font-family: var(--font-mono); font-size: 9px; color: rgba(233, 238, 245, 0.78); }
+.arch-six-cell img { width: 100%; height: 96px; object-fit: contain; margin-bottom: 4px; display: block; }
+.arch-six-cell.empty { border-color: transparent; background: transparent; }
+.arch-six-cell.front { border-color: var(--accent-bright); }
+
+/* Right Editorial Panel */
+.arch-right {
+  position: relative; z-index: 3; min-height: 100vh;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 78px clamp(20px, 4vw, 62px) 130px calc(var(--split-x) + 4%);
+  background: transparent; pointer-events: none;
+}
+.arch-right > * { pointer-events: auto; }
+.arch-admin-menu { position: relative; }
+.arch-admin-menu summary { list-style: none; cursor: pointer; }
+.arch-admin-menu summary::-webkit-details-marker { display: none; }
+.arch-admin-pop {
+  position: absolute; left: 0; top: calc(100% + 6px); z-index: 20;
+  min-width: 136px; display: flex; flex-direction: column;
+  background: var(--surface-elevated); border: 1px solid var(--line); box-shadow: 0 14px 32px rgba(0, 0, 0, 0.16);
+}
+.arch-admin-pop button { border: 0; background: transparent; text-align: left; padding: 9px 12px; font-size: 12px; color: var(--ink); }
+.arch-admin-pop button:hover { background: var(--accent-soft); color: var(--accent); }
+.arch-admin-pop button.danger { color: #b4233c; }
+
+.arch-filter-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
+.arch-filter-pill { padding: 4px 10px; border: 1px solid var(--line); background: transparent; color: var(--ink); font-size: 11px; font-weight: 700; }
+.arch-filter-pill.active { background: var(--dark); color: var(--accent-bright); border-color: var(--dark); }
+
+.arch-code { margin: 0; font-family: var(--font-display); font-size: clamp(38px, 5.2vw, 76px); line-height: 0.92; letter-spacing: -0.025em; }
+.arch-meta { display: flex; align-items: center; gap: 9px; margin: 12px 0 14px; font-family: var(--font-mono); font-size: 10px; color: var(--ink-soft); }
+.arch-rule { height: 2px; width: 100%; background: var(--ink); margin-bottom: 16px; }
+.arch-title-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.arch-title-row h2 { margin: 0; font-size: clamp(20px, 2.2vw, 26px); font-weight: 800; }
+.arch-loc-btn { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border: 1px solid var(--line); background: var(--surface-elevated); color: var(--ink); font-size: 11px; font-weight: 700; }
+.arch-desc { margin: 14px 0 24px; font-size: 13.5px; line-height: 1.8; color: var(--ink-soft); max-width: 44ch; }
+.arch-btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.arch-thumbs-bar { position: absolute; right: clamp(16px, 3.8vw, 54px); bottom: 22px; z-index: 8; display: flex; align-items: center; gap: 8px; }
+.arch-page-btn { width: 28px; height: 54px; border: 1px solid var(--line); background: var(--surface-elevated); color: var(--ink); font-weight: 700; }
+.arch-thumb { position: relative; width: 78px; height: 54px; padding: 3px; border: 1px solid var(--line); background: var(--dark); overflow: hidden; transition: transform 0.2s, border-color 0.2s; }
+.arch-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.arch-thumb .tnum { position: absolute; right: 2px; bottom: 2px; background: rgba(19, 23, 30, 0.82); color: #fff; font-family: var(--font-mono); font-size: 8px; padding: 0 3px; }
+.arch-thumb.active { background: var(--accent); border-color: var(--accent); transform: translateY(-3px); }
+.arch-thumb.active .tnum { background: #14181F; color: var(--accent-bright); }
+
+/* Shared editor blocks */
+.ed-page { padding: 12px; border: 1px solid var(--line); background: var(--bg-light-2); margin-bottom: 12px; }
+.ed-page-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.ed-preview { width: 100%; max-height: 160px; object-fit: cover; margin-bottom: 8px; border: 1px solid var(--line); }
+
+@media (min-width: 768px) {
+  body.is-archive-route .tb-brand,
+  body.is-archive-route .tb-nav button { color: #E9EEF5; }
+  body.is-archive-route .tb-nav button.active { color: var(--accent-bright); }
+  body.is-archive-route .tb-nav button.active::after { background: var(--accent-bright); }
+}
+
+@media (max-width: 767px) {
+  .arch-enter .arch-dark-pane, .arch-enter .arch-seam-line, .arch-enter .arch-stagger { animation: none !important; opacity: 1 !important; transform: none !important; }
+  .arch-dark-pane { clip-path: none !important; top: 0; bottom: auto; height: 42vh; width: 100%; }
+  .arch-seam-line { clip-path: none !important; top: calc(42vh - 2px); bottom: auto; height: 3px; width: 100%; }
+  .arch-head-badge { top: 60px; left: 14px; font-size: 14px; }
+  .arch-stage { width: 100%; bottom: auto; height: 42vh; }
+  .arch-visual-slot { padding: 56px 14px 12px; }
+  .arch-obj-img { width: 66%; max-height: 27vh; }
+  .arch-inline-six { grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .arch-six-cell img { height: 44px; }
+  .arch-azel { display: none; }
+  .arch-right { width: 100%; margin-top: 42vh; padding: 18px 16px 86px; justify-content: flex-start; min-height: calc(100dvh - 42vh); background: var(--bg-light) !important; background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px) !important; background-size: 20px 20px !important; }
+  .arch-code { font-size: 36px; }
+  .arch-thumbs-bar { left: 8px; right: 8px; bottom: 10px; justify-content: center; gap: 5px; }
+  .arch-thumb { width: 52px; height: 42px; }
+  .arch-page-btn { width: 24px; height: 42px; }
+}

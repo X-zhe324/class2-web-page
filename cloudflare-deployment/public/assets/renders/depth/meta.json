@@ -1,0 +1,120 @@
+{
+  "northgate": {
+    "source": "laobeimen.jpg",
+    "depthSize": [
+      768,
+      432
+    ],
+    "pivotDepth": 0.5047,
+    "polarityFlipped": false,
+    "points": {
+      "anchor_lintel": {
+        "u": 0.56,
+        "v": 0.518,
+        "d": 0.6594
+      },
+      "anchor_arch": {
+        "u": 0.545,
+        "v": 0.675,
+        "d": 0.5497
+      },
+      "anchor_sakura": {
+        "u": 0.765,
+        "v": 0.465,
+        "d": 0.57
+      },
+      "sakura_left": {
+        "u": 0.44,
+        "v": 0.35,
+        "d": 0.4032
+      },
+      "sakura_right": {
+        "u": 0.755,
+        "v": 0.42,
+        "d": 0.5262
+      },
+      "arch_shimmer": {
+        "u": 0.56,
+        "v": 0.595,
+        "d": 0.4256
+      }
+    }
+  },
+  "ruziniu": {
+    "source": "ruziniu.jpg",
+    "depthSize": [
+      768,
+      432
+    ],
+    "pivotDepth": 0.6385,
+    "polarityFlipped": false,
+    "points": {
+      "anchor_globe": {
+        "u": 0.498,
+        "v": 0.285,
+        "d": 0.7388
+      },
+      "anchor_bull": {
+        "u": 0.445,
+        "v": 0.445,
+        "d": 0.7778
+      },
+      "anchor_plinth": {
+        "u": 0.498,
+        "v": 0.775,
+        "d": 0.719
+      },
+      "perch_globe": {
+        "u": 0.498,
+        "v": 0.12,
+        "d": 0.4849
+      },
+      "perch_bull_front": {
+        "u": 0.415,
+        "v": 0.375,
+        "d": 0.6397
+      },
+      "perch_bull_rear": {
+        "u": 0.605,
+        "v": 0.358,
+        "d": 0.5369
+      }
+    }
+  },
+  "yexihu": {
+    "source": "yexihu.jpg",
+    "depthSize": [
+      768,
+      432
+    ],
+    "pivotDepth": 0.4271,
+    "polarityFlipped": false,
+    "points": {
+      "anchor_yixin": {
+        "u": 0.496,
+        "v": 0.365,
+        "d": 0.2131
+      },
+      "anchor_bridge": {
+        "u": 0.455,
+        "v": 0.545,
+        "d": 0.4146
+      },
+      "anchor_cove": {
+        "u": 0.68,
+        "v": 0.585,
+        "d": 0.4502
+      },
+      "swan_left": {
+        "u": 0.345,
+        "v": 0.645,
+        "d": 0.5337
+      },
+      "swan_right": {
+        "u": 0.675,
+        "v": 0.655,
+        "d": 0.5602
+      }
+    }
+  }
+}

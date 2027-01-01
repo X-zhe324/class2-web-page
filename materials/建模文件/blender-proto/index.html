@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CS·2 伪3D 小样对比 · 老北门樱花大道（Blender 5.2 Cycles PBR）</title>
+  <style>
+    :root{--bg:#EDF0F3;--ink:#14181F;--soft:rgba(20,24,31,.65);--blue:#1E6FEB;--pink:#F472B6;--line:rgba(38,56,78,.16)}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);background-image:radial-gradient(rgba(68,92,122,.14) 1px,transparent 1px);background-size:20px 20px;color:var(--ink);font-family:'HarmonyOS Sans SC','Microsoft YaHei',sans-serif;overflow-x:hidden}
+    .top{position:fixed;inset:0 0 auto;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 36px;z-index:20;font-size:12px}
+    .top b{font-weight:800;letter-spacing:.06em}
+    .badge{display:inline-flex;align-items:center;gap:6px;font-family:monospace;font-size:10px;color:var(--soft)}
+    .badge i{width:6px;height:6px;border-radius:50%;background:var(--pink)}
+    .hero{position:relative;height:100vh;display:flex;align-items:center;overflow:hidden}
+    .left{position:relative;z-index:5;width:min(480px,42vw);padding-left:clamp(28px,5vw,76px)}
+    .wordmark{margin:0;font-size:clamp(56px,7.5vw,108px);font-weight:900;line-height:.88;letter-spacing:-.04em}
+    .wordmark span{color:var(--blue)}
+    .sub{margin:16px 0 0;font-size:18px;font-weight:700;display:flex;align-items:center;gap:10px}
+    .hz{width:38px;height:10px;background:repeating-linear-gradient(-55deg,var(--blue) 0 5px,#14181F 5px 10px)}
+    .meta{margin:10px 0 22px;font-size:12.5px;color:var(--soft);line-height:1.7}
+    .cta{display:inline-block;padding:11px 20px;background:var(--blue);color:#fff;font-weight:700;font-size:13px;border:0;cursor:pointer}
+    .stage{position:absolute;right:0;top:4%;bottom:54px;width:68%;display:grid;place-items:center;cursor:grab;touch-action:pan-y;user-select:none}
+    .stage:active{cursor:grabbing}
+    .num{position:absolute;right:9%;top:6%;font-size:clamp(200px,30vw,420px);font-weight:900;line-height:.8;color:rgba(30,62,104,.07);pointer-events:none}
+    .stage img{max-width:100%;max-height:78vh;object-fit:contain;pointer-events:none;filter:drop-shadow(0 28px 46px rgba(19,23,30,.15))}
+    .panel{position:fixed;right:24px;bottom:20px;z-index:30;width:300px;background:rgba(255,255,255,.92);border:1px solid var(--line);padding:14px 16px;font-size:12px;backdrop-filter:blur(8px)}
+    .panel h4{margin:0 0 10px;font-size:11px;font-family:monospace;letter-spacing:.1em;color:var(--blue)}
+    .row{display:grid;grid-template-columns:72px 1fr 44px;align-items:center;gap:8px;margin-bottom:8px}
+    .row input{width:100%;accent-color:var(--blue)}
+    .row span:last-child{font-family:monospace;font-size:10px;text-align:right}
+    .note{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:10.5px;color:var(--soft);line-height:1.55}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <b>CS·2 · 二班共栖（伪3D 小样）</b>
+    <div class="badge"><i></i><span>BLENDER 5.2.2 CYCLES PBR · ROUTE A (31 FRAMES)</span></div>
+  </header>
+  <main class="hero">
+    <div class="num" id="bgNum">01</div>
+    <div class="left">
+      <h1 class="wordmark">CS<span>·</span>2</h1>
+      <div class="sub"><span class="hz"></span>敬我们身上，那不可战胜的夏天</div>
+      <p class="meta">01 老北门 · 樱花大道（东区）<br>四门垛一横梁三门格局 · 关山樱 + 3 株御衣黄绿樱 · 老紫藤<br>左右拖拽或调节右下角滑块实时检视 ±30°（总行程 60°）</p>
+      <button class="cta" type="button" id="resetBtn">回正至 0° »</button>
+    </div>
+    <div class="stage" id="stage">
+      <img id="img" src="frames/f_15.webp" alt="老北门樱花大道 Cycles PBR 转台" draggable="false">
+    </div>
+  </main>
+  <aside class="panel">
+    <h4>TURNTABLE CONTROLS // ROUTE A</h4>
+    <div class="row"><label>角度</label><input id="sYaw" type="range" min="-30" max="30" step="1" value="0"><span id="vYaw">+0°</span></div>
+    <div class="row"><label>回正时间</label><input id="sRet" type="range" min="250" max="1200" step="50" value="600"><span id="vRet">600ms</span></div>
+    <div class="row"><label>曝光亮度</label><input id="sExp" type="range" min="80" max="125" step="1" value="100"><span id="vExp">100%</span></div>
+    <div class="row"><label>对比度</label><input id="sCon" type="range" min="85" max="125" step="1" value="100"><span id="vCon">100%</span></div>
+    <div class="note">
+      <strong>路线 A（主推，已采用）</strong>：31 帧 Cycles PBR Alpha WebP，零 WebGL 冷启动、稳跑 60fps、保留 HDRI 光影与 AO 阴影。<br>
+      同目录含 <code>old_north_gate.blend</code> 与 <code>old_north_gate.glb</code>（路线 B 资产）。
+    </div>
+  </aside>
+  <script>
+    const TOTAL = 31;
+    const frames = Array.from({length: TOTAL}, (_, i) => {
+      const im = new Image();
+      im.src = `frames/f_${String(i).padStart(2, '0')}.webp`;
+      return im;
+    });
+    const img = document.getElementById('img');
+    const stage = document.getElementById('stage');
+    const bgNum = document.getElementById('bgNum');
+    const sYaw = document.getElementById('sYaw');
+    const sRet = document.getElementById('sRet');
+    const sExp = document.getElementById('sExp');
+    const sCon = document.getElementById('sCon');
+    let yaw = 0, vel = 0, drag = false, lx = 0, raf = 0, lt = 0;
+
+    function paint() {
+      const idx = Math.max(0, Math.min(TOTAL - 1, Math.round(((yaw + 30) / 60) * (TOTAL - 1))));
+      img.src = frames[idx].src;
+      img.style.filter = `brightness(${sExp.value}%) contrast(${sCon.value}%) drop-shadow(0 28px 46px rgba(19,23,30,.15))`;
+      bgNum.style.transform = `translate3d(${(-yaw * 1.1).toFixed(1)}px,0,0)`;
+      sYaw.value = Math.round(yaw);
+      document.getElementById('vYaw').textContent = `${yaw >= 0 ? '+' : ''}${Math.round(yaw)}°`;
+      document.getElementById('vRet').textContent = `${sRet.value}ms`;
+      document.getElementById('vExp').textContent = `${sExp.value}%`;
+      document.getElementById('vCon').textContent = `${sCon.value}%`;
+    }
+    function tick(now) {
+      raf = 0;
+      if (drag) return;
+      const dt = lt ? Math.min(0.05, (now - lt) / 1000) : 0.016; lt = now;
+      const omega = 5.4 / (Number(sRet.value) / 1000);
+      vel += (-omega * omega * yaw - 2 * omega * vel) * dt;
+      yaw += vel * dt;
+      if (Math.abs(yaw) < 0.08 && Math.abs(vel) < 0.1) { yaw = 0; vel = 0; paint(); return; }
+      paint(); raf = requestAnimationFrame(tick);
+    }
+    stage.addEventListener('pointerdown', e => { drag = true; lx = e.clientX; vel = 0; cancelAnimationFrame(raf); raf = 0; stage.setPointerCapture?.(e.pointerId); });
+    stage.addEventListener('pointermove', e => { if (!drag) return; yaw = Math.max(-30, Math.min(30, yaw + (e.clientX - lx) * 0.24)); lx = e.clientX; paint(); });
+    const end = () => { if (!drag) return; drag = false; lt = 0; raf = requestAnimationFrame(tick); };
+    stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
+    sYaw.addEventListener('input', () => { cancelAnimationFrame(raf); yaw = Number(sYaw.value); vel = 0; paint(); });
+    [sRet, sExp, sCon].forEach(el => el.addEventListener('input', paint));
+    document.getElementById('resetBtn').addEventListener('click', () => { lt = 0; raf = requestAnimationFrame(tick); });
+    paint();
+  </script>
+</body>
+</html>
